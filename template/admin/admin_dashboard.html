@@ -1,91 +1,79 @@
 {% extends 'admin/admin_base.html' %}
 {% load static %}
 {% block content %}
-<!-- Background Video -->
-<video autoplay muted loop id="bg-video">
-    <source src="{% static 'images/workout18.mp4' %}" type="video/mp4">
-    Your browser does not support HTML5 video.
-</video>
-
-<style>
-    /* Full-screen video background */
-    #bg-video {
-        position: fixed;
-        top: 0;
-        left: 0;
-        min-width: 100vw;
-        min-height: 100vh;
-        object-fit: cover;
-        z-index: -1;
-    }
-
-    .dashboard-title {
-        font-size: 32px;
-        font-weight: 700;
-        color: #fff;
-        margin-bottom: 40px;
-        text-shadow: 1px 1px 2px #000;
-    }
-
-    .dashboard-cards {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-        gap: 30px;
-    }
-
-    .card {
-        background: rgba(255, 255, 255, 0.15);
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        backdrop-filter: blur(10px);
-        border-radius: 20px;
-        padding: 30px 25px;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-        text-align: center;
-        transition: transform 0.3s ease;
-        color: #fff;
-    }
-
-    .card:hover {
-        transform: translateY(-8px);
-    }
-
-    .card h3 {
-        font-size: 22px;
-        margin-bottom: 12px;
-        font-weight: 600;
-    }
-
-    .card .count {
-        font-size: 40px;
-        color: #ffcc00;
-        font-weight: bold;
-    }
-
-    .card i {
-        font-size: 32px;
-        color: #ffcc00;
-        margin-bottom: 15px;
-    }
-</style>
-
-<div class="dashboard-title">Welcome, Admin 👋</div>
-
-<div class="dashboard-cards">
-    <div class="card">
-        <i class="fas fa-users"></i>
-        <h3>Total Users</h3>
-        <div class="count">{{ user_count }}</div>
+<div class="ft-page-header">
+    <div>
+        <h1 class="ft-page-title">Admin Overview</h1>
+        <p class="ft-page-subtitle">Platform metrics for users, catalog items, and Razorpay subscriptions.</p>
     </div>
-    <div class="card">
-        <i class="fas fa-dumbbell"></i>
-        <h3>Total Workouts</h3>
-        <div class="count">{{ workout_logged }}</div>
-    </div>
-    <div class="card">
-        <i class="fas fa-apple-alt"></i>
-        <h3>Total Nutrition</h3>
-        <div class="count">{{ nutritions }}</div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="{% url 'Admin_add_workout' %}" class="ft-btn ft-btn-primary ft-btn-sm"><i class="fas fa-plus"></i> Add Workout</a>
+        <a href="{% url 'admin_add_nutrition' %}" class="ft-btn ft-btn-emerald ft-btn-sm"><i class="fas fa-plus"></i> Add Nutrition</a>
     </div>
 </div>
 
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl">
+        <div class="ft-kpi-card h-100">
+            <div class="ft-kpi-icon" style="background:#eef2ff;color:#6366f1;"><i class="fas fa-users"></i></div>
+            <span class="ft-kpi-label">Total Users</span>
+            <div class="ft-kpi-value">{{ user_count }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl">
+        <div class="ft-kpi-card h-100">
+            <div class="ft-kpi-icon" style="background:#fff7ed;color:#f97316;"><i class="fas fa-dumbbell"></i></div>
+            <span class="ft-kpi-label">Workouts</span>
+            <div class="ft-kpi-value">{{ workout_logged }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl">
+        <div class="ft-kpi-card h-100">
+            <div class="ft-kpi-icon" style="background:#ecfdf5;color:#10b981;"><i class="fas fa-apple-alt"></i></div>
+            <span class="ft-kpi-label">Nutrition Items</span>
+            <div class="ft-kpi-value">{{ nutritions }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl">
+        <div class="ft-kpi-card h-100">
+            <div class="ft-kpi-icon" style="background:#ecfdf5;color:#059669;"><i class="fas fa-indian-rupee-sign"></i></div>
+            <span class="ft-kpi-label">Total Revenue</span>
+            <div class="ft-kpi-value">₹{{ total_revenue }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl">
+        <div class="ft-kpi-card h-100">
+            <div class="ft-kpi-icon" style="background:#fffbeb;color:#d97706;"><i class="fas fa-crown"></i></div>
+            <span class="ft-kpi-label">Active Paid Plans</span>
+            <div class="ft-kpi-value">{{ active_paid_subs }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <a href="{% url 'admin_users' %}" class="text-decoration-none">
+            <div class="ft-card ft-card-hover h-100">
+                <h5 class="fw-bold text-dark mb-1"><i class="fas fa-users text-primary me-2"></i>Manage Users</h5>
+                <p class="text-muted small mb-0">Inspect member profiles, active subscriptions, and accounts.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a href="{% url 'admin_payments' %}" class="text-decoration-none">
+            <div class="ft-card ft-card-hover h-100">
+                <h5 class="fw-bold text-dark mb-1"><i class="fas fa-credit-card text-success me-2"></i>Payments &amp; Revenue</h5>
+                <p class="text-muted small mb-0">Track Razorpay orders, receipts, failed attempts, and paid plans.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a href="{% url 'Admin_View_Workouts' %}" class="text-decoration-none">
+            <div class="ft-card ft-card-hover h-100">
+                <h5 class="fw-bold text-dark mb-1"><i class="fas fa-dumbbell text-warning me-2"></i>Workout &amp; Diet Catalog</h5>
+                <p class="text-muted small mb-0">Keep workouts and nutrition items updated for all members.</p>
+            </div>
+        </a>
+    </div>
+</div>
 {% endblock %}

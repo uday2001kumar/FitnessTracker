@@ -1,185 +1,229 @@
 {% extends 'nutrition/nutrition_base.html' %}
 {% load static %}
-
 {% block content %}
-<div class="nutrition-bg">
-    <div class="add-workout-form">
-        <h2>Add Nutrition</h2>
+<style>
+    .type-pill-group { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .type-pill {
+        border: 2px solid var(--ft-border); background: #f8fafc; border-radius: 14px;
+        padding: 14px 16px; cursor: pointer; display: flex; align-items: center; gap: 12px;
+        transition: all 0.16s ease; text-align: left;
+    }
+    .type-pill:hover { border-color: #cbd5e1; background: #fff; }
+    .type-pill.active-loss { border-color: #10b981; background: #ecfdf5; }
+    .type-pill.active-gain { border-color: #f97316; background: #fff7ed; }
+    .type-pill-icon {
+        width: 40px; height: 40px; border-radius: 11px;
+        display: inline-flex; align-items: center; justify-content: center; font-size: 1.05rem; flex-shrink: 0;
+    }
+    .dur-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .dur-chip {
+        border: 1px solid var(--ft-border); background: #f8fafc; color: #334155;
+        font-size: 0.8rem; font-weight: 600; padding: 5px 12px; border-radius: 999px; cursor: pointer;
+    }
+    .dur-chip:hover, .dur-chip.active { background: var(--ft-emerald); border-color: var(--ft-emerald); color: #fff; }
+    .estimator-card {
+        background:
+            radial-gradient(circle at 90% 10%, rgba(16, 185, 129, 0.28), transparent 46%),
+            #0b1120;
+        color: #fff; border-radius: 20px; padding: 26px; box-shadow: var(--ft-shadow);
+    }
+    .est-number { font-size: 2.8rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+    .recent-item { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid #f1f5f9; gap: 10px; }
+    .recent-item:last-child { border-bottom: none; padding-bottom: 0; }
+</style>
 
-        {% if messages %}
-            {% for i in messages %}
-                <p class="success-msg">{{ i }} ✅</p>
-            {% endfor %}
-        {% endif %}
+<div class="ft-page-header">
+    <div>
+        <h1 class="ft-page-title">Log a Meal</h1>
+        <p class="ft-page-subtitle">Add food items with live calorie &amp; macronutrient calculation.</p>
+    </div>
+    <a href="{% url 'view_nutrition' %}" class="ft-btn ft-btn-outline ft-btn-sm">
+        <i class="fas fa-clock-rotate-left"></i> Past Meals
+    </a>
+</div>
 
-        <form method="POST">
-            {% csrf_token %}
+{% if messages %}
+    {% for i in messages %}
+        <div class="ft-alert ft-alert-success"><i class="fas fa-check-circle"></i> {{ i }}</div>
+    {% endfor %}
+{% endif %}
 
-            <label for="goal_type">Goal Type:</label>
-            <select name="goal_type" required>
-                <option value="">-- Select Goal Type --</option>
-                <option value="Weight Loss">Weight Loss</option>
-                <option value="Weight Gain">Weight Gain</option>
-            </select>
+<div class="row g-4 align-items-start">
+    <div class="col-lg-7">
+        <div class="ft-card">
+            <form method="POST">
+                {% csrf_token %}
 
-            <label for="food_item">Food Item:</label>
-            <select name="food_item" required>
-                <option value="">-- Select Food Item --</option>
-                <optgroup label="Weight Loss">
-                    {% for item in weight_loss_nutritions %}
-                        <option value="{{ item.name }}">{{ item.name }}</option>
-                    {% empty %}
-                        <option disabled>No Weight Loss Foods</option>
-                    {% endfor %}
-                </optgroup>
-                <optgroup label="Weight Gain">
-                    {% for item in weight_gain_nutritions %}
-                        <option value="{{ item.name }}">{{ item.name }}</option>
-                    {% empty %}
-                        <option disabled>No Weight Gain Foods</option>
-                    {% endfor %}
-                </optgroup>
-            </select>
+                <div class="mb-4">
+                    <label class="ft-label">Goal Type</label>
+                    <div class="type-pill-group">
+                        <button type="button" class="type-pill" id="pillLoss" onclick="selectGoal('Weight Loss')">
+                            <span class="type-pill-icon" style="background:#d1fae5;color:#059669;"><i class="fas fa-leaf"></i></span>
+                            <div>
+                                <div class="fw-bold small text-dark">Weight Loss</div>
+                                <div class="text-muted" style="font-size:0.74rem;">Lean &amp; low-calorie</div>
+                            </div>
+                        </button>
+                        <button type="button" class="type-pill" id="pillGain" onclick="selectGoal('Weight Gain')">
+                            <span class="type-pill-icon" style="background:#ffedd5;color:#ea580c;"><i class="fas fa-bolt"></i></span>
+                            <div>
+                                <div class="fw-bold small text-dark">Weight Gain</div>
+                                <div class="text-muted" style="font-size:0.74rem;">Protein &amp; surplus</div>
+                            </div>
+                        </button>
+                    </div>
+                    <select id="goal_type" name="goal_type" required style="position:absolute;opacity:0;pointer-events:none;height:0;width:0;">
+                        <option value="">-- Select Goal Type --</option>
+                        <option value="Weight Loss">Weight Loss</option>
+                        <option value="Weight Gain">Weight Gain</option>
+                    </select>
+                </div>
 
-            <label for="servings">Servings:</label>
-            <input type="number" step="0.1" name="servings" placeholder="eg.4.5" required>
+                <div class="mb-4">
+                    <label class="ft-label" for="food_item">Food Item</label>
+                    <select class="ft-select" id="food_item" name="food_item" required>
+                        <option value="">-- Select Food Item --</option>
+                    </select>
+                </div>
 
-            <label for="date_added">Date:</label>
-            <input type="date" name="date_added" required>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="ft-label" for="servings">Servings</label>
+                        <input class="ft-input" type="number" step="0.5" min="0.1" id="servings" name="servings" value="1" placeholder="e.g. 1.5" required>
+                        <div class="dur-chips">
+                            <button type="button" class="dur-chip" onclick="setServings(0.5)">0.5×</button>
+                            <button type="button" class="dur-chip active" onclick="setServings(1)">1×</button>
+                            <button type="button" class="dur-chip" onclick="setServings(1.5)">1.5×</button>
+                            <button type="button" class="dur-chip" onclick="setServings(2)">2×</button>
+                            <button type="button" class="dur-chip" onclick="setServings(3)">3×</button>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="ft-label" for="date_added">Date</label>
+                        <input class="ft-input" type="date" id="date_added" name="date_added" value="{{ today_str }}" required>
+                    </div>
+                </div>
 
-            <button type="submit">Save Nutrition</button>
-        </form>
+                <div class="d-flex gap-2 pt-2 border-top">
+                    <button type="submit" class="ft-btn ft-btn-emerald px-4 py-2 flex-fill">
+                        <i class="fas fa-check"></i> Save Meal Log
+                    </button>
+                    <a href="{% url 'nutritions' %}" class="ft-btn ft-btn-outline px-3">Browse Foods</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-5 d-flex flex-column gap-3">
+        <div class="estimator-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="small text-uppercase fw-bold" style="color:#6ee7b7;letter-spacing:0.08em;">
+                    <i class="fas fa-utensils me-1"></i> Nutrition Preview
+                </span>
+                <span class="ft-badge" style="background:rgba(255,255,255,0.1);color:#e2e8f0;border:none;" id="estServingBadge">1 serving</span>
+            </div>
+            <div class="est-number">
+                <span id="estCalories">0</span> <span class="fs-5 fw-semibold text-light opacity-75">kcal</span>
+            </div>
+            <p class="small text-light opacity-75 mb-3 mt-1" id="estFoodName">Pick a food item to preview calories &amp; macros.</p>
+            <div class="d-flex gap-4 pt-3" style="border-top:1px solid rgba(255,255,255,0.1);font-size:0.84rem;">
+                <div><span class="text-light opacity-50 d-block">Protein</span><strong id="estProt">0g</strong></div>
+                <div><span class="text-light opacity-50 d-block">Carbs</span><strong id="estCarbs">0g</strong></div>
+                <div><span class="text-light opacity-50 d-block">Fats</span><strong id="estFats">0g</strong></div>
+            </div>
+        </div>
+
+        <div class="ft-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold mb-0"><i class="fas fa-history me-2 text-success"></i>Recent Meals</h6>
+                <a href="{% url 'view_nutrition' %}" class="small fw-semibold text-decoration-none text-success">All →</a>
+            </div>
+            {% if recent_meals %}
+                {% for m in recent_meals %}
+                    <div class="recent-item">
+                        <div style="min-width:0;">
+                            <div class="fw-semibold small text-truncate">{{ m.food_item }}</div>
+                            <div class="text-muted" style="font-size:0.75rem;">{{ m.servings }} serv &bull; {{ m.date_added|date:"d M Y" }}</div>
+                        </div>
+                        <span class="ft-badge ft-badge-emerald text-nowrap">{{ m.total_calories|floatformat:0 }} kcal</span>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted small mb-0 py-2">No meals logged yet.</p>
+            {% endif %}
+        </div>
     </div>
 </div>
+
 <script>
-    document.addEventListener("DOMContentLoaded", function () {
-        const goalTypeSelect = document.querySelector("select[name='goal_type']");
-        const foodSelect = document.querySelector("select[name='food_item']");
-        const optgroups = foodSelect.querySelectorAll("optgroup");
+    const foodData = {
+        'Weight Loss': [
+            {% for item in weight_loss_nutritions %}
+                { name: "{{ item.name|escapejs }}", cal: {{ item.calories_per_serving|default:0 }}, p: {{ item.protein|default:0 }}, c: {{ item.carbs|default:0 }}, f: {{ item.fats|default:0 }} },
+            {% endfor %}
+        ],
+        'Weight Gain': [
+            {% for item in weight_gain_nutritions %}
+                { name: "{{ item.name|escapejs }}", cal: {{ item.calories_per_serving|default:0 }}, p: {{ item.protein|default:0 }}, c: {{ item.carbs|default:0 }}, f: {{ item.fats|default:0 }} },
+            {% endfor %}
+        ]
+    };
 
-        function filterFoodOptions() {
-            const selectedGoal = goalTypeSelect.value;
+    const goalSelect = document.getElementById('goal_type');
+    const foodSelect = document.getElementById('food_item');
+    const servingsInput = document.getElementById('servings');
 
-            optgroups.forEach(group => {
-                if (selectedGoal === "") {
-                    group.style.display = "block"; // Show all if no selection
-                } else {
-                    group.style.display = (group.label === selectedGoal) ? "block" : "none";
-                }
-            });
+    function selectGoal(goal) {
+        goalSelect.value = goal;
+        document.getElementById('pillLoss').className = 'type-pill' + (goal === 'Weight Loss' ? ' active-loss' : '');
+        document.getElementById('pillGain').className = 'type-pill' + (goal === 'Weight Gain' ? ' active-gain' : '');
 
-            // Reset food item selection when goal type changes
-            foodSelect.selectedIndex = 0;
-        }
+        foodSelect.innerHTML = '<option value="">-- Select Food Item --</option>';
+        const list = foodData[goal] || [];
+        list.forEach(item => {
+            const opt = document.createElement('option');
+            opt.value = item.name;
+            opt.textContent = `${item.name}  (${Math.round(item.cal)} kcal/serv)`;
+            opt.dataset.cal = item.cal;
+            opt.dataset.p = item.p;
+            opt.dataset.c = item.c;
+            opt.dataset.f = item.f;
+            foodSelect.appendChild(opt);
+        });
+        if (list.length > 0) foodSelect.selectedIndex = 1;
+        updateNutritionEstimate();
+    }
 
-        goalTypeSelect.addEventListener("change", filterFoodOptions);
-        filterFoodOptions(); // Initial call to set correct visibility
+    function setServings(val) {
+        servingsInput.value = val;
+        document.querySelectorAll('.dur-chip').forEach(btn => {
+            btn.classList.toggle('active', btn.textContent.trim() === val + '×');
+        });
+        updateNutritionEstimate();
+    }
+
+    function updateNutritionEstimate() {
+        const opt = foodSelect.options[foodSelect.selectedIndex];
+        const s = parseFloat(servingsInput.value) || 0;
+        const cal = opt && opt.dataset.cal ? Math.round(parseFloat(opt.dataset.cal) * s) : 0;
+        const p = opt && opt.dataset.p ? (parseFloat(opt.dataset.p) * s).toFixed(1) : 0;
+        const c = opt && opt.dataset.c ? (parseFloat(opt.dataset.c) * s).toFixed(1) : 0;
+        const f = opt && opt.dataset.f ? (parseFloat(opt.dataset.f) * s).toFixed(1) : 0;
+
+        document.getElementById('estCalories').textContent = cal;
+        document.getElementById('estProt').textContent = `${p}g`;
+        document.getElementById('estCarbs').textContent = `${c}g`;
+        document.getElementById('estFats').textContent = `${f}g`;
+        document.getElementById('estServingBadge').textContent = `${s} ${s === 1 ? 'serving' : 'servings'}`;
+        document.getElementById('estFoodName').textContent = opt && opt.value ? `${opt.value} (${s}× serving)` : 'Pick a food item to preview calories & macros.';
+    }
+
+    foodSelect.addEventListener('change', updateNutritionEstimate);
+    servingsInput.addEventListener('input', () => {
+        document.querySelectorAll('.dur-chip').forEach(btn => btn.classList.remove('active'));
+        updateNutritionEstimate();
     });
+
+    document.addEventListener('DOMContentLoaded', () => selectGoal('Weight Loss'));
 </script>
-
-<style>
-    /* Background */
-    .nutrition-bg {
-        background: url("{% static 'images/nutritions/img2.jpg' %}") no-repeat center center fixed;
-        background-size: cover;
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 20px;
-    }
-
-    /* Glassmorphism Card */
-    .add-workout-form {
-        background: rgba(255, 255, 255, 0.15);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border: 1px solid rgba(255, 255, 255, 0.3);
-        padding: 30px;
-        border-radius: 20px;
-        width: 100%;
-        max-width: 500px;
-        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.25);
-        font-family: 'Segoe UI', sans-serif;
-        color: #fff;
-    }
-
-    .add-workout-form h2 {
-        text-align: center;
-        font-size: 28px;
-        margin-bottom: 20px;
-        font-weight: bold;
-    }
-
-    .add-workout-form label {
-        display: block;
-        margin-top: 15px;
-        font-size: 15px;
-        font-weight: 600;
-    }
-
-    .add-workout-form input,
-    .add-workout-form select {
-        width: 100%;
-        padding: 12px;
-        margin-top: 8px;
-        border-radius: 12px;
-        border: none;
-        background-color: rgba(255, 255, 255, 0.8);
-        color: #000;
-        font-size: 15px;
-        box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.1);
-        transition: 0.3s;
-    }
-
-    .add-workout-form input:focus,
-    .add-workout-form select:focus {
-        outline: none;
-        background-color: #fff;
-        box-shadow: 0 0 8px #4caf50;
-    }
-
-    .add-workout-form button {
-        margin-top: 25px;
-        width: 100%;
-        padding: 12px;
-        background-color: #4caf50;
-        color: white;
-        border: none;
-        border-radius: 12px;
-        font-size: 16px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: background-color 0.3s ease;
-    }
-
-    .add-workout-form button:hover {
-        background-color: #388e3c;
-    }
-
-    .success-msg {
-        color: #00ff77;
-        text-align: center;
-        font-size: 20px;
-        font-weight: bold;
-        margin-bottom: 10px;
-    }
-
-    @media (max-width: 600px) {
-        .add-workout-form {
-            padding: 20px;
-        }
-
-        .add-workout-form h2 {
-            font-size: 24px;
-        }
-
-        .add-workout-form label,
-        .add-workout-form input,
-        .add-workout-form select,
-        .add-workout-form button {
-            font-size: 14px;
-        }
-    }
-</style>
 {% endblock %}

@@ -1,140 +1,69 @@
 {% extends 'workout/base_work.html' %}
 {% load static %}
 {% block content %}
-<style>
-    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap');
+<div class="ft-page-header">
+    <div>
+        <h1 class="ft-page-title">Activity Dashboard</h1>
+        <p class="ft-page-subtitle">Your daily training summary for {{ today|date:"F j, Y" }}</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'workout' %}" class="ft-btn ft-btn-outline ft-btn-sm"><i class="fas fa-compass"></i> Browse Catalog</a>
+        <a href="{% url 'add_workout' %}" class="ft-btn ft-btn-primary ft-btn-sm"><i class="fas fa-plus"></i> Log Session</a>
+    </div>
+</div>
 
-    body {
-        margin: 0;
-        padding: 0;
-        background: linear-gradient(to right, #e0f7fa, #f1f8e9); /* Soft teal to green */
-        color: #3e3e3e; /* Gentle dark gray */
-    }
-
-    .glass-container {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 2rem;
-    }
-
-    .dashboard-title {
-        text-align: center;
-        font-size: 2.8rem;
-        font-weight: 700;
-        color: #4e4e4e;
-        margin-top: 1rem;
-        text-transform: uppercase;
-    }
-
-    .dashboard-flex {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 2rem;
-        margin-top: 3rem;
-    }
-
-    .card {
-        border-radius: 12px;
-        padding: 1.5rem;
-        width: 240px;
-        text-align: center;
-        background: #fce4ec; /* Light pink */
-        color: #4e4e4e;
-        box-shadow: 0 4px 15px rgba(180, 180, 180, 0.2);
-        transition: transform 0.3s ease;
-    }
-
-    .card:hover {
-        transform: translateY(-5px);
-    }
-
-    .card h3 {
-        font-size: 1.4rem;
-        margin-bottom: 0.5rem;
-        color: #5d4037; /* Soft brown */
-    }
-
-    .card p {
-        font-size: 1.1rem;
-        color: #616161;
-    }
-
-    /* Soft pastel colors for cards */
-    .card:nth-child(1) { background: #ffe0b2; } /* Soft orange */
-    .card:nth-child(2) { background: #dcedc8; } /* Light green */
-    .card:nth-child(3) { background: #b2dfdb; } /* Soft teal */
-    .card:nth-child(4) { background: #d1c4e9; } /* Soft purple */
-    .card:nth-child(5) { background: #ffecb3; } /* Light yellow */
-
-    .card.time-card {
-        width: 90%;
-        background: #c8e6c9; /* Soft green */
-    }
-
-    .time-card h3 {
-        color: #33691e;
-        margin-bottom: 0.5rem;
-    }
-
-    .time-card p {
-        color: #558b2f;
-    }
-
-    @media (max-width: 768px) {
-        .dashboard-flex {
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .dashboard-title {
-            font-size: 2rem;
-        }
-
-        .card {
-            width: 90%;
-        }
-
-        .card.time-card {
-            width: 95%;
-        }
-    }
-</style>
-
-<div class="glass-container">
-    <h1 class="dashboard-title">Activity Dashboard</h1>
-
-    <div class="dashboard-flex">
-        <div class="card">
-            <h3>🏋️‍♂️ Total Workouts</h3>
-            <p>{{ total_workouts }}</p>
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="ft-kpi-card h-100">
+            <div class="ft-kpi-icon" style="background:#fff7ed;color:#f97316;"><i class="fas fa-dumbbell"></i></div>
+            <span class="ft-kpi-label">Total Workouts</span>
+            <div class="ft-kpi-value">{{ total_workouts }}</div>
         </div>
-
-        <div class="card">
-            <h3>✅ Completed Today</h3>
-            <p>{{ completed_today }}</p>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="ft-kpi-card h-100">
+            <div class="ft-kpi-icon" style="background:#ecfdf5;color:#10b981;"><i class="fas fa-circle-check"></i></div>
+            <span class="ft-kpi-label">Completed Today</span>
+            <div class="ft-kpi-value">{{ completed_today }}</div>
         </div>
-
-        <div class="card">
-            <h3>🔥 Calories Burned</h3>
-            <p>{{ calories_burned_today }} kcal</p>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="ft-kpi-card h-100">
+            <div class="ft-kpi-icon" style="background:#fef2f2;color:#ef4444;"><i class="fas fa-fire"></i></div>
+            <span class="ft-kpi-label">Calories Burned Today</span>
+            <div class="ft-kpi-value">{{ calories_burned_today }} <small class="fs-6 text-muted fw-semibold">kcal</small></div>
         </div>
-
-        <div class="card">
-            <h3>🎯 Goal</h3>
-            <p>{{ calories_burned_today }}/700 kcal</p>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="ft-kpi-card h-100">
+            <div class="ft-kpi-icon" style="background:#eef2ff;color:#6366f1;"><i class="fas fa-bullseye"></i></div>
+            <span class="ft-kpi-label">Daily Goal</span>
+            <div class="ft-kpi-value">{{ calories_burned_today }}<small class="fs-6 text-muted fw-semibold">/700 kcal</small></div>
         </div>
+    </div>
+</div>
 
-        <div class="card">
-            <h3>🗓️ Date</h3>
-            <p>{{ today|date:"F j, Y" }}</p>
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="ft-card h-100 d-flex align-items-center justify-content-between gap-3">
+            <div>
+                <div class="ft-kpi-label mb-1">Total Time Today</div>
+                <div class="fs-3 fw-bold">{{ total_time_today }}</div>
+            </div>
+            <div class="ft-kpi-icon" style="background:#f0f9ff;color:#0284c7;width:54px;height:54px;font-size:1.35rem;">
+                <i class="fas fa-stopwatch"></i>
+            </div>
         </div>
-
-        <div class="card time-card">
-            <h3>Total Time</h3>
-            <p>{{ total_time_today }}</p>
-            <h3 style="margin-top: 1rem;">Avg. Calories / Workout</h3>
-            <p>{{ avg_calories }} kcal</p>
+    </div>
+    <div class="col-md-6">
+        <div class="ft-card h-100 d-flex align-items-center justify-content-between gap-3">
+            <div>
+                <div class="ft-kpi-label mb-1">Avg. Calories / Workout</div>
+                <div class="fs-3 fw-bold">{{ avg_calories }} <small class="fs-6 text-muted fw-semibold">kcal</small></div>
+            </div>
+            <div class="ft-kpi-icon" style="background:#fffbeb;color:#d97706;width:54px;height:54px;font-size:1.35rem;">
+                <i class="fas fa-bolt"></i>
+            </div>
         </div>
     </div>
 </div>

@@ -1,108 +1,75 @@
 {% extends 'workout/base_work.html' %}
-
 {% block content %}
-<div style="padding: 2rem;">
-  <h2 style="font-size: 2.5rem; color: #2c3e50; margin-bottom: 2rem;">🏋️ Personalized Workout Suggestions</h2>
-
-  <!-- MALE - WEIGHT LOSS -->
-  <section style="background: #a1c7e1; border-radius: 15px; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 8px 16px rgba(0,0,0,0.1);">
-    <h3 style="color: #1565c0;">👨 Male - Weight Loss</h3>
-    <p>Focus on high-intensity cardio and bodyweight workouts to burn fat and enhance stamina.</p>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-top: 1rem;">
-      <div style="background:#1565c0; padding:1rem; border-radius:15px;">
-        <h4>Running / Treadmill</h4>
-        <p>Boosts cardiovascular health and burns major calories.</p>
-      </div>
-      <div style="background:#1565c0; padding:1rem; border-radius:15px;">
-        <h4>Burpees</h4>
-        <p>Full-body explosive move to increase metabolism.</p>
-      </div>
-      <div style="background:#1565c0; padding:1rem; border-radius:15px;">
-        <h4>Mountain Climbers</h4>
-        <p>Works core and legs; great for HIIT sessions.</p>
-      </div>
-      <div style="background:#1565c0; padding:1rem; border-radius:15px;">
-        <h4>Skipping Rope</h4>
-        <p>Fun, fast, and effective way to burn fat quickly.</p>
-      </div>
+<div class="ft-page-header">
+    <div>
+        <h1 class="ft-page-title">Personalized Workout Suggestions</h1>
+        <p class="ft-page-subtitle">Curated routines matched to gender and fitness goals.</p>
     </div>
-  </section>
-
-  <!-- MALE - WEIGHT GAIN -->
-  <section style="background: #e6a098; border-radius: 15px; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 8px 16px rgba(0,0,0,0.1);">
-    <h3 style="color: #d84315;">👨 Male - Weight Gain</h3>
-    <p>Strength training and progressive overload to build muscle mass and power.</p>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-top: 1rem;">
-      <div style="background:#ff7043; padding:1rem; border-radius:15px;">
-        <h4>Bench Press</h4>
-        <p>Core chest workout to bulk up the upper body.</p>
-      </div>
-      <div style="background:#ff7043; padding:1rem; border-radius:15px;">
-        <h4>Deadlifts</h4>
-        <p>Strengthens lower back, glutes, and hamstrings.</p>
-      </div>
-      <div style="background:#ff7043; padding:1rem; border-radius:15px;">
-        <h4>Squats (Weighted)</h4>
-        <p>Essential for leg muscle and power development.</p>
-      </div>
-      <div style="background:#ff7043; padding:1rem; border-radius:15px;">
-        <h4>Dumbbell Shoulder Press</h4>
-        <p>Builds deltoids and stabilizers for a broad physique.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- FEMALE - WEIGHT LOSS -->
-  <section style="background: #a2c877; border-radius: 15px; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 8px 16px rgba(0,0,0,0.1);">
-    <h3 style="color: #558b2f;">👩 Female - Weight Loss</h3>
-    <p>Focus on aerobic exercises, toning, and flexibility for a healthy fat reduction.</p>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-top: 1rem;">
-      <div style="background:#558b2f; padding:1rem; border-radius:15px;">
-        <h4>Zumba / Dance Cardio</h4>
-        <p>Fun way to burn calories while enjoying movement.</p>
-      </div>
-      <div style="background:#558b2f; padding:1rem; border-radius:15px;">
-        <h4>Yoga + Core Focus</h4>
-        <p>Improves flexibility and targets stubborn belly fat.</p>
-      </div>
-      <div style="background:#558b2f; padding:1rem; border-radius:15px;">
-        <h4>Jumping Jacks</h4>
-        <p>Easy and effective warm-up + calorie burner.</p>
-      </div>
-      <div style="background:#558b2f; padding:1rem; border-radius:15px;">
-        <h4>Pilates</h4>
-        <p>Great for toning abs and improving posture.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- FEMALE - WEIGHT GAIN -->
-  <section style="background: #db95e6; border-radius: 15px; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 8px 16px rgba(0,0,0,0.1);">
-    <h3 style="color: #8e24aa;">👩 Female - Weight Gain</h3>
-    <p>Resistance-based workouts to build lean muscle while maintaining balance and posture.</p>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-top: 1rem;">
-      <div style="background:#8e24aa; padding:1rem; border-radius:15px;">
-        <h4>Glute Bridges</h4>
-        <p>Effective for building hip and lower back strength.</p>
-      </div>
-      <div style="background:#8e24aa; padding:1rem; border-radius:15px;">
-        <h4>Resistance Band Leg Press</h4>
-        <p>Activates thigh and glute muscles effectively.</p>
-      </div>
-      <div style="background:#8e24aa; padding:1rem; border-radius:15px;">
-        <h4>Push-ups (Modified/Standard)</h4>
-        <p>Strengthens upper body and core with variations.</p>
-      </div>
-      <div style="background:#8e24aa; padding:1rem; border-radius:15px;">
-        <h4>Weighted Lunges</h4>
-        <p>Boosts leg strength and adds muscle definition.</p>
-      </div>
-    </div>
-  </section>
 </div>
-<style>
-  body{
-    background-color: #ffebf0;
-  }
-</style>
+
+<div class="row g-4">
+    <div class="col-12">
+        <div class="ft-card">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <span class="ft-badge ft-badge-indigo"><i class="fas fa-person"></i> Male</span>
+                <span class="ft-badge ft-badge-red">Weight Loss</span>
+            </div>
+            <p class="text-muted small mb-3">Focus on high-intensity cardio and bodyweight workouts to burn fat and enhance stamina.</p>
+            <div class="row g-3">
+                <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Running / Treadmill</h6><p class="small text-muted mb-0">Boosts cardiovascular health and burns major calories.</p></div></div>
+                <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Burpees</h6><p class="small text-muted mb-0">Full-body explosive move to increase metabolism.</p></div></div>
+                <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Mountain Climbers</h6><p class="small text-muted mb-0">Works core and legs; great for HIIT sessions.</p></div></div>
+                <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Skipping Rope</h6><p class="small text-muted mb-0">Fun, fast, and effective way to burn fat quickly.</p></div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="ft-card">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <span class="ft-badge ft-badge-indigo"><i class="fas fa-person"></i> Male</span>
+                <span class="ft-badge ft-badge-emerald">Weight Gain</span>
+            </div>
+            <p class="text-muted small mb-3">Strength training and progressive overload to build muscle mass and power.</p>
+            <div class="row g-3">
+                <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Bench Press</h6><p class="small text-muted mb-0">Core chest workout to build upper-body mass.</p></div></div>
+                <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Deadlifts</h6><p class="small text-muted mb-0">Strengthens lower back, glutes, and hamstrings.</p></div></div>
+                <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Weighted Squats</h6><p class="small text-muted mb-0">Essential for leg muscle and power development.</p></div></div>
+                <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Shoulder Press</h6><p class="small text-muted mb-0">Builds deltoids and stabilizers for a broad frame.</p></div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="ft-card">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <span class="ft-badge ft-badge-orange"><i class="fas fa-person-dress"></i> Female</span>
+                <span class="ft-badge ft-badge-red">Weight Loss</span>
+            </div>
+            <p class="text-muted small mb-3">Focus on aerobic exercises, toning, and flexibility for sustainable fat reduction.</p>
+            <div class="row g-3">
+                <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Zumba / Dance Cardio</h6><p class="small text-muted mb-0">Fun way to burn calories while enjoying movement.</p></div></div>
+                <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Yoga + Core Focus</h6><p class="small text-muted mb-0">Improves flexibility and core stability.</p></div></div>
+                <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Jumping Jacks</h6><p class="small text-muted mb-0">Easy warm-up and effective calorie burner.</p></div></div>
+                <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Pilates</h6><p class="small text-muted mb-0">Great for toning abs and improving posture.</p></div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="ft-card">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <span class="ft-badge ft-badge-orange"><i class="fas fa-person-dress"></i> Female</span>
+                <span class="ft-badge ft-badge-emerald">Weight Gain</span>
+            </div>
+            <p class="text-muted small mb-3">Resistance-based workouts to build lean muscle while maintaining balance and posture.</p>
+            <div class="row g-3">
+                <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Glute Bridges</h6><p class="small text-muted mb-0">Effective for hip and lower back strength.</p></div></div>
+                <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Band Leg Press</h6><p class="small text-muted mb-0">Activates thigh and glute muscles effectively.</p></div></div>
+                <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Push-ups</h6><p class="small text-muted mb-0">Strengthens upper body and core with variations.</p></div></div>
+                <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Weighted Lunges</h6><p class="small text-muted mb-0">Boosts leg strength and muscle definition.</p></div></div>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

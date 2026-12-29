@@ -1,249 +1,110 @@
 {% extends 'workout/base_work.html' %}
 {% block content %}
-<div class="comparison-container">
-  <h2 class="comparison-header">Workout Comparison</h2>
-
-  <form method="POST" action="{% url 'compare' %}" class="comparison-form">
-    {% csrf_token %}
-    <div class="input-groups">
-      <div class="input-group">
-        <label for="date">Latest Date:</label>
-        <input type="date" name="date" id="date" value="{{ request.POST.date }}">
-      </div>
-
-      <div class="input-group">
-        <label for="compare_date">Older Date:</label>
-        <input type="date" name="compare_date" id="compare_date" value="{{ request.POST.compare_date }}">
-      </div>
-
-      <button type="submit" class="compare-button">Compare</button>
+<div class="ft-page-header">
+    <div>
+        <h1 class="ft-page-title">Compare Workouts</h1>
+        <p class="ft-page-subtitle">Select two dates to compare calories burned and workout duration side-by-side.</p>
     </div>
-  </form>
-
-  <div class="results-section">
-
-    {% if data_total_calories %}
-      <div class="result-card">
-        <h3>{{ request.POST.date|date:"d M, Y" }}</h3>
-        <p>🔥 Total Calories Burned: <strong>{{ data_total_calories }} kcal</strong></p>
-        <p>🕒 Total Duration: <strong>{{ data_total_duration }} Minutes</strong></p>
-      </div>
-    {% endif %}
-
-    {% if com_data_total_calories %}
-      <div class="result-card">
-        <h3>{{ request.POST.compare_date|date:"d M, Y" }}</h3>
-        <p>🔥 Total Calories Burned: <strong>{{ com_data_total_calories }} kcal</strong></p>
-        <p>🕒 Total Duration: <strong>{{ com_data_total_duration }} Min</strong></p>
-      </div>
-    {% endif %}
-
-    {% if calories_difference is not none %}
-      <div class="difference-card">
-        {% if calories_difference > 0 %}
-          <p>{{ calories_difference }} kcal more burned!</p>
-          <small>🏋️‍♂️ Great job! Keep challenging yourself. Try new exercises for better results.</small>
-        {% elif calories_difference < 0 %}
-          <p> {{ calories_difference }} kcal less burned!</p>
-          <small>💪 Don't give up! Slightly increase your workout time or intensity.</small>
-        {% else %}
-          <p>⚖️ Same calories burned!</p>
-          <small>✨ Excellent consistency! Maintain your momentum.</small>
-        {% endif %}
-      </div>
-    {% endif %}
-
-  </div>
-
-  <!-- Workout Records -->
-  {% if data %}
-    <h3 class="table-title">Workout Details for {{ request.POST.date|date:"d M, Y" }}</h3>
-    <div class="table-container">
-      <table class="comparison-table">
-        <thead>
-          <tr>
-            <th>Workout Name</th>
-            <th>Duration (mins)</th>
-            <th>Calories Burned</th>
-            <th>Date</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for record in data %}
-            <tr>
-              <td>{{ record.workout_name }}</td>
-              <td>{{ record.workout_duration }}</td>
-              <td>{{ record.calories_burned }}</td>
-              <td>{{ record.workout_date|date:"d M Y" }}</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  {% else %}
-    <p class="no-records">No records found for {{ request.POST.date }}.</p>
-  {% endif %}
-
-  {% if compare_data %}
-    <h3 class="table-title">Workout Details for {{ request.POST.compare_date|date:"d M, Y" }}</h3>
-    <div class="table-container">
-      <table class="comparison-table">
-        <thead>
-          <tr>
-            <th>Workout Name</th>
-            <th>Duration (mins)</th>
-            <th>Calories Burned</th>
-            <th>Date</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for record in compare_data %}
-            <tr>
-              <td>{{ record.workout_name }}</td>
-              <td>{{ record.workout_duration }}</td>
-              <td>{{ record.calories_burned }}</td>
-              <td>{{ record.workout_date|date:"d M Y" }}</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  {% else %}
-    <p class="no-records">No records found for {{ request.POST.compare_date }}.</p>
-  {% endif %}
 </div>
 
-<!-- Updated CSS -->
-<style>
-  body{
-    background-color: #e0f7fa;
-  }
-.comparison-container {
-  max-width: 1200px;
-  margin: 20px auto;
-  padding: 30px;
-  background: #ffffff;
-  border-radius: 16px;
-  box-shadow: 0px 8px 24px rgba(0,0,0,0.1);
-}
+<div class="ft-card mb-4">
+    <form method="POST" action="{% url 'compare' %}">
+        {% csrf_token %}
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="ft-label" for="date">Latest Date</label>
+                <input class="ft-input" type="date" name="date" id="date" value="{{ request.POST.date }}">
+            </div>
+            <div class="col-md-4">
+                <label class="ft-label" for="compare_date">Older Date</label>
+                <input class="ft-input" type="date" name="compare_date" id="compare_date" value="{{ request.POST.compare_date }}">
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="ft-btn ft-btn-primary w-100 py-2">
+                    <i class="fas fa-scale-balanced"></i> Compare Dates
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
 
-.comparison-header {
-  text-align: center;
-  font-size: 2.5rem;
-  color: #333;
-  margin-bottom: 30px;
-}
+<div class="row g-3 mb-4">
+    {% if data_total_calories %}
+        <div class="col-md-4">
+            <div class="ft-kpi-card h-100">
+                <span class="ft-kpi-label">{{ request.POST.date|date:"d M, Y" }}</span>
+                <div class="ft-kpi-value">{{ data_total_calories }} <small class="fs-6 text-muted">kcal</small></div>
+                <div class="small text-muted"><i class="far fa-clock me-1"></i>{{ data_total_duration }} mins</div>
+            </div>
+        </div>
+    {% endif %}
+    {% if com_data_total_calories %}
+        <div class="col-md-4">
+            <div class="ft-kpi-card h-100">
+                <span class="ft-kpi-label">{{ request.POST.compare_date|date:"d M, Y" }}</span>
+                <div class="ft-kpi-value">{{ com_data_total_calories }} <small class="fs-6 text-muted">kcal</small></div>
+                <div class="small text-muted"><i class="far fa-clock me-1"></i>{{ com_data_total_duration }} mins</div>
+            </div>
+        </div>
+    {% endif %}
+    {% if calories_difference is not none %}
+        <div class="col-md-4">
+            <div class="ft-kpi-card h-100" style="border-left:4px solid {% if calories_difference > 0 %}#10b981{% elif calories_difference < 0 %}#ef4444{% else %}#6366f1{% endif %};">
+                <span class="ft-kpi-label">Difference</span>
+                <div class="ft-kpi-value">
+                    {% if calories_difference > 0 %}+{% endif %}{{ calories_difference }} <small class="fs-6 text-muted">kcal</small>
+                </div>
+                <div class="small text-muted">
+                    {% if calories_difference > 0 %}Great progress! Keep pushing.{% elif calories_difference < 0 %}Try increasing duration or intensity.{% else %}Consistent effort!{% endif %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
 
-.input-groups {
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 20px;
-  margin-bottom: 40px;
-}
+{% if data %}
+    <div class="ft-table-wrap mb-4">
+        <div class="px-4 py-3 border-bottom fw-bold">Details for {{ request.POST.date|date:"d M, Y" }}</div>
+        <div class="ft-table-scroll">
+            <table class="ft-table">
+                <thead>
+                    <tr><th>Workout</th><th>Duration</th><th>Calories Burned</th><th>Date</th></tr>
+                </thead>
+                <tbody>
+                    {% for record in data %}
+                        <tr>
+                            <td class="fw-semibold">{{ record.workout_name }}</td>
+                            <td>{{ record.workout_duration }} mins</td>
+                            <td class="fw-bold" style="color:var(--ft-primary);">{{ record.calories_burned }} kcal</td>
+                            <td>{{ record.workout_date|date:"d M Y" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endif %}
 
-.input-group {
-  flex: 1;
-  min-width: 220px;
-  display: flex;
-  flex-direction: column;
-}
-
-label {
-  font-weight: bold;
-  margin-bottom: 5px;
-  color: #333;
-}
-
-input[type="date"] {
-  padding: 10px;
-  border-radius: 8px;
-  border: 1px solid #ccc;
-}
-
-.compare-button {
-  margin-top: 22px;
-  padding: 12px 25px;
-  background: #ff6600;
-  color: white;
-  font-weight: bold;
-  border: none;
-  border-radius: 25px;
-  cursor: pointer;
-  transition: 0.3s;
-}
-
-.compare-button:hover {
-  background: #e65c00;
-}
-
-.results-section {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-  margin-top: 30px;
-  justify-content: center;
-}
-
-.result-card, .difference-card {
-  background: #f5f7fa;
-  padding: 20px;
-  border-radius: 12px;
-  flex: 1;
-  min-width: 280px;
-  text-align: center;
-}
-p{
-  color: #333;
-}
-.difference-card p {
-  font-size: 1.5rem;
-  margin-bottom: 10px;
-}
-
-.difference-card small {
-  display: block;
-  margin-top: 8px;
-  font-size: 1.1rem;
-  color: #555;
-}
-
-.table-container {
-  overflow-x: auto;
-  margin-top: 20px;
-}
-
-.comparison-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.comparison-table th, .comparison-table td {
-  padding: 14px;
-  border-bottom: 1px solid #ddd;
-}
-
-.comparison-table th {
-  background-color: #333;
-  color: white;
-}
-
-.comparison-table td {
-  color: #555;
-}
-
-.no-records {
-  text-align: center;
-  font-size: 1.3rem;
-  margin-top: 20px;
-}
-
-.table-title {
-  margin-top: 50px;
-  font-size: 2rem;
-  text-align: center;
-  color: #333;
-}
-</style>
+{% if compare_data %}
+    <div class="ft-table-wrap">
+        <div class="px-4 py-3 border-bottom fw-bold">Details for {{ request.POST.compare_date|date:"d M, Y" }}</div>
+        <div class="ft-table-scroll">
+            <table class="ft-table">
+                <thead>
+                    <tr><th>Workout</th><th>Duration</th><th>Calories Burned</th><th>Date</th></tr>
+                </thead>
+                <tbody>
+                    {% for record in compare_data %}
+                        <tr>
+                            <td class="fw-semibold">{{ record.workout_name }}</td>
+                            <td>{{ record.workout_duration }} mins</td>
+                            <td class="fw-bold" style="color:var(--ft-primary);">{{ record.calories_burned }} kcal</td>
+                            <td>{{ record.workout_date|date:"d M Y" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endif %}
 {% endblock %}

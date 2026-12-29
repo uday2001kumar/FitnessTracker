@@ -1,158 +1,106 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    {% load static %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fitness Dashboard</title>
-    <style>
-        :root {
-            --bg-main: #121212;
-            --sidebar-bg: #1e1e2f;
-            --accent: #4dd0e1;
-            --text-light: #e0f7fa;
-            --text-muted: #aaa;
-            --hover-bg: rgba(77, 208, 225, 0.2);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: var(--bg-main);
-            color: var(--text-light);
-            display: flex;
-            min-height: 100vh;
-        }
-
-        /* Sidebar */
-        nav {
-            width: 250px;
-            background: var(--sidebar-bg);
-            backdrop-filter: blur(20px);
-            padding: 1rem;
-            display: flex;
-            flex-direction: column;
-            position: fixed;
-            top: 0;
-            bottom: 0;
-            left: 0;
-            z-index: 1000;
-            box-shadow: 2px 0 20px rgba(0, 0, 0, 0.3);
-        }
-
-        .profile-container {
-            text-align: center;
-        }
-
-        .profile-container img {
-            width: 90px;
-            height: 80px;
-            border-radius: 50%;
-            border: 3px solid var(--accent);
-            object-fit: cover;
-        }
-
-        .profile-container p {
-            font-size: 1rem;
-            font-weight: 600;
-            color: var(--accent);
-        }
-
-        .nav-link {
-            display: flex;
-            align-items: center;
-            padding: 12px 18px;
-            margin: 0.2rem 0;
-            border-radius: 10px;
-            color: var(--text-light);
-            text-decoration: none;
-            transition: all 0.3s ease;
-            font-size: 1rem;
-        }
-
-        .nav-link span {
-            font-size: 1.3rem;
-            margin-right: 10px;
-        }
-
-        .nav-link:hover {
-            background-color: var(--hover-bg);
-            color: var(--accent);
-            transform: translateX(5px);
-        }
-
-        /* Right content area */
-        .right {
-            margin-left: 250px;
-            padding:0;
-            width: calc(100% - 250px);
-            min-height: 100vh;
-        }
-
-        /* Responsive adjustments */
-        @media (max-width: 768px) {
-            nav {
-                flex-direction: row;
-                width: 100%;
-                height: auto;
-                position: static;
-                justify-content: space-around;
-                padding: 1rem;
-                box-shadow: none;
-            }
-
-            .profile-container {
-                display: none;
-            }
-
-            .nav-link {
-                font-size: 0.9rem;
-                padding: 10px;
-            }
-
-            .right {
-                margin-left: 0;
-                width: 100%;
-                padding: 1rem;
-            }
-        }
-    </style>
+    <title>Workouts — Fitness Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}">
 </head>
 <body>
+<div class="ft-shell">
+    <div class="ft-backdrop" id="ftBackdrop" onclick="toggleFtSidebar()"></div>
 
-    <!-- Sidebar Navigation -->
-    <nav>
-        <div class="profile-container">
-            {% if user.photo %}
-                <img src="{{ user.photo.url }}" alt="Profile Picture">
-            {% else %}
-                <img src="{% static 'images/default-profile.png' %}" alt="Default Picture">
-            {% endif %}
-            <p>{{ user.username }}</p>
+    <aside class="ft-sidebar" id="ftSidebar">
+        <div class="ft-sidebar-brand">
+            <a class="ft-brand" href="{% url 'home' %}">
+                <span class="ft-brand-icon"><i class="fas fa-bolt"></i></span>
+                <span>Fitness<span class="accent">Tracker</span></span>
+            </a>
         </div>
 
-        <a href="{% url 'workouthome' %}" class="nav-link"><span>🏠</span> Home</a>
-        <a href="{% url 'workout' %}" class="nav-link"><span>🏋️‍♂️</span> Workouts</a>
-        <a href="{% url 'add_workout' %}" class="nav-link"><span>➕</span> Add Workout</a>
-        <a href="{% url 'view_past_workouts' %}" class="nav-link"><span>📅</span> Past Workouts</a>
-        <a href="{% url 'show_weekly_chart' %}" class="nav-link"><span>📈</span> Weekly Report</a>
-        <a href="{% url 'monthly_report_workouts' %}" class="nav-link"><span>📊</span> Monthly Report</a>
-        <a href="{% url 'suggession' %}" class="nav-link"><span>🧠</span> AI Doctor</a>
-        <a href="{% url 'compare' %}" class="nav-link"><span>⚖️</span> Compare</a>
-        <a href="{% url 'home' %}" class="nav-link"><span>⬅️</span> Back</a>
-    </nav>
+        <div class="d-flex align-items-center gap-3 px-2 py-2 mb-3 rounded-3" style="background:rgba(255,255,255,0.05);">
+            {% if user.photo %}
+                <img src="{{ user.photo.url }}" alt="User" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--ft-primary);">
+            {% else %}
+                <img src="{% static 'images/default-profile.png' %}" alt="User" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--ft-primary);">
+            {% endif %}
+            <div style="min-width:0;">
+                <div class="fw-bold text-white small text-truncate">{{ user.name }}</div>
+                <div class="small" style="color:#94a3b8;font-size:0.75rem;">Workout Studio</div>
+            </div>
+        </div>
 
-    <!-- Right Content -->
-    <div class="right">
-        {% block content %}
-        <!-- Page-specific content will appear here -->
-        {% endblock %}
+        <div class="ft-sidebar-section">Training</div>
+        <a href="{% url 'workouthome' %}" class="ft-side-link {% if request.resolver_match.url_name == 'workouthome' %}active{% endif %}">
+            <i class="fas fa-gauge-high"></i> Overview
+        </a>
+        <a href="{% url 'workout' %}" class="ft-side-link {% if request.resolver_match.url_name in 'workout,weight_loss,weight_gain' %}active{% endif %}">
+            <i class="fas fa-dumbbell"></i> Workout Library
+        </a>
+        <a href="{% url 'add_workout' %}" class="ft-side-link {% if request.resolver_match.url_name == 'add_workout' %}active{% endif %}">
+            <i class="fas fa-plus-circle"></i> Log Workout
+        </a>
+        <a href="{% url 'view_past_workouts' %}" class="ft-side-link {% if request.resolver_match.url_name == 'view_past_workouts' %}active{% endif %}">
+            <i class="fas fa-clock-rotate-left"></i> Past Workouts
+        </a>
+
+        <div class="ft-sidebar-section mt-2">Analytics</div>
+        <a href="{% url 'show_weekly_chart' %}" class="ft-side-link {% if request.resolver_match.url_name == 'show_weekly_chart' %}active{% endif %}">
+            <i class="fas fa-chart-line"></i> Weekly Report
+        </a>
+        <a href="{% url 'monthly_report_workouts' %}" class="ft-side-link {% if request.resolver_match.url_name == 'monthly_report_workouts' %}active{% endif %}">
+            <i class="fas fa-calendar-check"></i> Monthly Report
+        </a>
+        <a href="{% url 'compare' %}" class="ft-side-link {% if request.resolver_match.url_name == 'compare' %}active{% endif %}">
+            <i class="fas fa-scale-balanced"></i> Compare Days
+        </a>
+        <a href="{% url 'suggession' %}" class="ft-side-link {% if request.resolver_match.url_name == 'suggession' %}active{% endif %}">
+            <i class="fas fa-brain"></i> Recommendations
+        </a>
+
+        <div class="ft-sidebar-footer">
+            <a href="{% url 'nutrition_home' %}" class="ft-side-link">
+                <i class="fas fa-apple-alt text-success"></i> Nutrition Hub
+            </a>
+            <a href="{% url 'home' %}" class="ft-side-link">
+                <i class="fas fa-arrow-left"></i> Back to Hub
+            </a>
+        </div>
+    </aside>
+
+    <div class="ft-main">
+        <header class="ft-topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button type="button" class="ft-menu-toggle" onclick="toggleFtSidebar()" aria-label="Menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <span class="fw-bold text-dark">Workout Tracker</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <a href="{% url 'add_workout' %}" class="ft-btn ft-btn-primary ft-btn-sm">
+                    <i class="fas fa-plus"></i> Log Workout
+                </a>
+                <a href="{% url 'pricing' %}" class="ft-btn ft-btn-outline ft-btn-sm d-none d-sm-inline-flex">
+                    <i class="fas fa-crown text-warning"></i> Plans
+                </a>
+            </div>
+        </header>
+
+        <main class="ft-content">
+            {% block content %}{% endblock %}
+        </main>
     </div>
+</div>
 
+<script>
+    function toggleFtSidebar() {
+        document.getElementById('ftSidebar').classList.toggle('open');
+        document.getElementById('ftBackdrop').classList.toggle('show');
+    }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

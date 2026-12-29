@@ -1,105 +1,26 @@
 {% extends 'workout/base_work.html' %}
 {% load static %}
 {% block content %}
-
-<div class="workout-section">
-    <div class="header-text">
-        <h2>Weight Loss Workouts</h2>
+<div class="ft-page-header">
+    <div>
+        <h1 class="ft-page-title">Weight Loss Workouts</h1>
+        <p class="ft-page-subtitle">High-energy exercises curated to burn fat and build stamina.</p>
     </div>
-
-    <div class="workout-grid-modern">
-        {% for workout in workout_loss %}
-            <div class="workout-card-modern">
-                <img src="{{ workout.image.url }}" alt="{{ workout.workout_name }}">
-                <h3>{{ workout.workout_name }}</h3>
-                <p>{{ workout.description }}</p>
-            </div>
-        {% empty %}
-            <p class="empty-msg">No weight loss workouts available.</p>
-        {% endfor %}
-    </div>
+    <a href="{% url 'workout' %}" class="ft-btn ft-btn-outline ft-btn-sm"><i class="fas fa-arrow-left"></i> Categories</a>
 </div>
 
-<style>
-body {
-    background: linear-gradient(to right, #f2f7ff, #e0f0ff);
-    font-family: 'Poppins', sans-serif;
-    margin: 0;
-    padding: 0;
-}
-
-.workout-section {
-    padding: 60px 20px;
-    max-width: 1200px;
-    margin: auto;
-}
-
-.header-text h2 {
-    text-align: center;
-    font-size: 36px;
-    color: #333;
-    font-weight: 700;
-    margin-bottom: 40px;
-    position: relative;
-}
-
-.header-text h2::after {
-    content: '';
-    width: 60px;
-    height: 4px;
-    background: #ffcc00;
-    display: block;
-    margin: 12px auto 0;
-    border-radius: 2px;
-}
-
-.workout-grid-modern {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 30px;
-}
-
-.workout-card-modern {
-    background: #ffffff;
-    border-radius: 16px;
-    padding: 20px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
-    text-align: center;
-    transition: all 0.3s ease;
-}
-
-.workout-card-modern:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.08);
-}
-
-.workout-card-modern img {
-    width: 100%;
-    height: 200px;
-    object-fit: cover;
-    border-radius: 12px;
-    margin-bottom: 15px;
-}
-
-.workout-card-modern h3 {
-    font-size: 20px;
-    color: #222;
-    margin-bottom: 10px;
-}
-
-.workout-card-modern p {
-    font-size: 15px;
-    color: #555;
-    line-height: 1.5;
-}
-
-.empty-msg {
-    text-align: center;
-    color: #999;
-    font-size: 18px;
-    margin-top: 40px;
-    font-weight: 500;
-}
-</style>
-
+<div class="ft-media-grid">
+    {% for workout in workout_loss %}
+        <div class="ft-media-card">
+            <img src="{{ workout.image.url }}" alt="{{ workout.workout_name }}">
+            <div class="ft-media-body">
+                <span class="ft-badge ft-badge-red mb-2" style="width:fit-content;">Weight Loss</span>
+                <h5 class="fw-bold mb-2">{{ workout.workout_name }}</h5>
+                <p class="text-muted small mb-0">{{ workout.description }}</p>
+            </div>
+        </div>
+    {% empty %}
+        <div class="ft-card text-center text-muted py-5" style="grid-column:1/-1;">No weight loss workouts available yet.</div>
+    {% endfor %}
+</div>
 {% endblock %}

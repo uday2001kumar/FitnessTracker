@@ -1,199 +1,468 @@
 {% extends 'index.html' %}
 {% load static %}
+{% block title %}Create Account — Fitness Tracker{% endblock %}
+
+{% block extra_css %}
+<style>
+    .wizard-stepper {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: relative;
+        margin-bottom: 28px;
+        gap: 8px;
+    }
+    .wizard-stepper::before {
+        content: "";
+        position: absolute;
+        top: 18px;
+        left: 12%;
+        right: 12%;
+        height: 3px;
+        background: #e2e8f0;
+        z-index: 0;
+    }
+    .wizard-progress-line {
+        position: absolute;
+        top: 18px;
+        left: 12%;
+        height: 3px;
+        background: linear-gradient(90deg, #f97316, #fb923c);
+        z-index: 0;
+        width: 0%;
+        transition: width 0.3s ease;
+    }
+    .wizard-step {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        flex: 1;
+        cursor: pointer;
+    }
+    .wizard-circle {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: #fff;
+        border: 2px solid #cbd5e1;
+        color: #64748b;
+        font-weight: 700;
+        font-size: 0.88rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.22s ease;
+    }
+    .wizard-step.active .wizard-circle {
+        border-color: var(--ft-primary);
+        background: var(--ft-primary);
+        color: #fff;
+        box-shadow: 0 0 0 5px rgba(249, 115, 22, 0.16);
+    }
+    .wizard-step.done .wizard-circle {
+        border-color: var(--ft-emerald);
+        background: var(--ft-emerald);
+        color: #fff;
+    }
+    .wizard-label {
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: #64748b;
+        text-align: center;
+    }
+    .wizard-step.active .wizard-label { color: var(--ft-text); }
+    .wizard-step.done .wizard-label { color: var(--ft-emerald-dark); }
+
+    .step-pane { display: none; animation: fadeStep 0.25s ease; }
+    .step-pane.active { display: block; }
+    @keyframes fadeStep {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .level-cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+    }
+    .level-card {
+        border: 2px solid var(--ft-border);
+        border-radius: 13px;
+        padding: 12px 10px;
+        text-align: center;
+        cursor: pointer;
+        background: #f8fafc;
+        transition: all 0.16s ease;
+    }
+    .level-card:hover { border-color: #cbd5e1; background: #fff; }
+    .level-card.selected {
+        border-color: var(--ft-primary);
+        background: #fff7ed;
+    }
+    .level-card i { font-size: 1.2rem; margin-bottom: 5px; display: block; }
+
+    .bmi-pill-box {
+        background: #f8fafc;
+        border: 1px solid var(--ft-border);
+        border-radius: 14px;
+        padding: 12px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 14px;
+    }
+
+    .photo-picker {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 14px 16px;
+        border: 1.5px dashed #cbd5e1;
+        border-radius: 16px;
+        background: #f8fafc;
+        cursor: pointer;
+        transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .photo-picker:hover { border-color: var(--ft-primary); background: #fff7ed; }
+    .photo-preview {
+        width: 66px;
+        height: 66px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #64748b;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+        overflow: hidden;
+    }
+    .photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+    @media (max-width: 575px) {
+        .level-cards { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="signup-wrapper">
-  <form method="POST" action="{% url 'sview' %}" enctype="multipart/form-data" class="signup-form">
-    {% csrf_token %}
-    
-    {% if messages %}
-      <div class="message-wrapper">
-        {% for message in messages %}
-          <div class="alert alert-{{ message.tags }}">{{ message }}</div>
-        {% endfor %}
-      </div>
-    {% endif %}
+<div class="ft-auth-bg" style="padding-top:96px;">
+    <div class="ft-auth-card" style="max-width:560px;padding:34px 32px;">
+        <div class="text-center mb-3">
+            <div class="ft-brand-icon mx-auto mb-2" style="width:44px;height:44px;font-size:1.15rem;">
+                <i class="fas fa-user-plus"></i>
+            </div>
+            <h2 class="fw-bold mb-1" style="letter-spacing:-0.03em;font-size:1.65rem;">Create your account</h2>
+            <p class="text-muted small mb-0" id="stepSubtitle">Step 1 of 3 &mdash; Tell us about yourself</p>
+        </div>
 
-    <h2 class="form-title">Create Account</h2>
+        <!-- Stepper -->
+        <div class="wizard-stepper" id="wizardStepper">
+            <div class="wizard-progress-line" id="wizardProgressLine"></div>
+            <div class="wizard-step active" data-step="1" onclick="jumpToStep(1)">
+                <div class="wizard-circle">1</div>
+                <div class="wizard-label">Personal</div>
+            </div>
+            <div class="wizard-step" data-step="2" onclick="jumpToStep(2)">
+                <div class="wizard-circle">2</div>
+                <div class="wizard-label">Body &amp; Goal</div>
+            </div>
+            <div class="wizard-step" data-step="3" onclick="jumpToStep(3)">
+                <div class="wizard-circle">3</div>
+                <div class="wizard-label">Photo &amp; Security</div>
+            </div>
+        </div>
 
-    <div class="form-group">
-      <label>Full Name</label>
-      <input type="text" name="name" required placeholder="Enter your full name">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="ft-alert ft-alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <div id="stepError" class="ft-alert ft-alert-danger d-none" role="alert"></div>
+
+        <form method="POST" action="{% url 'sview' %}" enctype="multipart/form-data" id="signupWizardForm" novalidate>
+            {% csrf_token %}
+
+            <!-- STEP 1: Personal Info -->
+            <div class="step-pane active" data-pane="1">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="ft-label" for="name">Full Name</label>
+                        <input class="ft-input" type="text" id="name" name="name" required placeholder="John Doe">
+                    </div>
+                    <div class="col-12">
+                        <label class="ft-label" for="email">Email Address</label>
+                        <input class="ft-input" type="email" id="email" name="email" required placeholder="you@example.com">
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="ft-label" for="age">Age</label>
+                        <input class="ft-input" type="number" id="age" name="age" min="10" max="110" required placeholder="24">
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="ft-label" for="gender">Gender</label>
+                        <select class="ft-select" id="gender" name="gender" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="ft-label" for="dob">Date of Birth</label>
+                        <input class="ft-input" type="date" id="dob" name="dob" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 2: Body Metrics & Fitness Level -->
+            <div class="step-pane" data-pane="2">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label class="ft-label" for="height">Height (cm)</label>
+                        <input class="ft-input" type="number" step="0.1" id="height" name="height" min="50" max="260" required placeholder="175">
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="ft-label" for="weight">Weight (kg)</label>
+                        <input class="ft-input" type="number" step="0.1" id="weight" name="weight" min="20" max="300" required placeholder="70">
+                    </div>
+                    <div class="col-12">
+                        <label class="ft-label">Fitness Level</label>
+                        <div class="level-cards">
+                            <button type="button" class="level-card selected" data-level="Beginner" onclick="selectLevel('Beginner')">
+                                <i class="fas fa-seedling text-success"></i>
+                                <div class="fw-bold small text-dark">Beginner</div>
+                                <div class="text-muted" style="font-size:0.71rem;">Getting started</div>
+                            </button>
+                            <button type="button" class="level-card" data-level="Intermediate" onclick="selectLevel('Intermediate')">
+                                <i class="fas fa-fire" style="color:var(--ft-primary);"></i>
+                                <div class="fw-bold small text-dark">Intermediate</div>
+                                <div class="text-muted" style="font-size:0.71rem;">Train regularly</div>
+                            </button>
+                            <button type="button" class="level-card" data-level="Advanced" onclick="selectLevel('Advanced')">
+                                <i class="fas fa-trophy text-warning"></i>
+                                <div class="fw-bold small text-dark">Advanced</div>
+                                <div class="text-muted" style="font-size:0.71rem;">Peak athlete</div>
+                            </button>
+                        </div>
+                        <input type="hidden" id="fitness_level" name="fitness_level" value="Beginner">
+                    </div>
+                </div>
+
+                <div class="bmi-pill-box">
+                    <div>
+                        <div class="small fw-semibold text-muted">Estimated BMI</div>
+                        <div class="small text-secondary" id="bmiHint">Enter height &amp; weight to calculate</div>
+                    </div>
+                    <div class="text-end">
+                        <span class="fw-bold fs-4 text-dark" id="bmiVal">—</span>
+                        <div id="bmiBadgeWrap"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 3: Photo & Password -->
+            <div class="step-pane" data-pane="3">
+                <div class="mb-3">
+                    <label class="ft-label">Profile Photo <span class="text-muted fw-normal">(Optional)</span></label>
+                    <label class="photo-picker w-100" for="photo">
+                        <div class="photo-preview" id="photoPreview">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                        <div>
+                            <div class="fw-semibold small text-dark" id="photoLabel">Click to upload a photo</div>
+                            <div class="text-muted" style="font-size:0.76rem;">JPG, PNG or WEBP</div>
+                        </div>
+                    </label>
+                    <input type="file" id="photo" name="photo" accept="image/*" class="d-none">
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label class="ft-label" for="password">Password</label>
+                        <input class="ft-input" type="password" id="password" name="password" maxlength="10" required placeholder="Max 10 chars">
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="ft-label" for="confirm_password">Confirm Password</label>
+                        <input class="ft-input" type="password" id="confirm_password" name="confirm_password" maxlength="10" required placeholder="Repeat password">
+                    </div>
+                </div>
+                <div class="small mt-2 text-muted" id="pwMatchMsg">
+                    <i class="fas fa-shield-halved me-1"></i> Password must be up to 10 characters and match confirmation.
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="d-flex justify-content-between align-items-center gap-2 mt-4 pt-3 border-top">
+                <button type="button" class="ft-btn ft-btn-outline" id="prevBtn" onclick="changeStep(-1)" style="visibility:hidden;">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+                <button type="button" class="ft-btn ft-btn-primary px-4" id="nextBtn" onclick="changeStep(1)">
+                    Continue <i class="fas fa-arrow-right"></i>
+                </button>
+                <button type="submit" class="ft-btn ft-btn-primary px-4 d-none" id="submitBtn">
+                    <i class="fas fa-rocket"></i> Create Account
+                </button>
+            </div>
+        </form>
+
+        <p class="text-center text-muted small mt-4 mb-0">
+            Already have an account? <a href="{% url 'login' %}" class="fw-semibold text-decoration-none" style="color:var(--ft-primary);">Log in</a>
+        </p>
     </div>
-
-    <div class="form-group">
-      <label>Age</label>
-      <input type="number" name="age" min="1" required placeholder="Enter your age">
-    </div>
-
-    <div class="form-group">
-      <label>Gender</label>
-      <select name="gender" required>
-        <option value="" disabled selected>Select your gender</option>
-        <option value="male">Male</option>
-        <option value="female">Female</option>
-        <option value="other">Other</option>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label>Date of Birth</label>
-      <input type="date" name="dob" required>
-    </div>
-
-    <div class="form-group">
-      <label>Height (cm)</label>
-      <input type="number" name="height" min="50" required placeholder="Enter height in cm">
-    </div>
-
-    <div class="form-group">
-      <label>Weight (kg)</label>
-      <input type="number" name="weight" min="20" required placeholder="Enter weight in kg">
-    </div>
-
-    <div class="form-group">
-      <label>Fitness Level</label>
-      <select name="fitness_level" required>
-        <option value="">Select Level</option>
-        <option value="Beginner">Beginner</option>
-        <option value="Intermediate">Intermediate</option>
-        <option value="Advanced">Advanced</option>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label>Profile Photo</label>
-      <input type="file" name="photo" accept="image/*" required>
-    </div>
-
-    <div class="form-group">
-      <label>Email</label>
-      <input type="email" name="email" required placeholder="Enter your email">
-    </div>
-
-    <div class="form-group">
-      <label>Password</label>
-      <input type="password" name="password" required placeholder="Create a password">
-    </div>
-
-    <div class="form-group">
-      <label>Confirm Password</label>
-      <input type="password" name="confirm_password" required placeholder="Confirm your password">
-    </div>
-
-    <button type="submit">Sign Up</button>
-
-    <p class="text-link">Already have an account? <a href="{% url 'login' %}">Login</a></p>
-  </form>
 </div>
 
-<style>
-  body {
-    margin: 0;
-    padding: 0;
-    background: linear-gradient(to right, #e3f2fd, #f1f8e9);
-    font-family: 'Segoe UI', sans-serif;
-  }
+<script>
+    const totalSteps = 3;
+    let currentStep = 1;
+    const subtitles = {
+        1: 'Step 1 of 3 — Tell us about yourself',
+        2: 'Step 2 of 3 — Set your body metrics & level',
+        3: 'Step 3 of 3 — Add a photo & secure your account',
+    };
 
-  .signup-wrapper {
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 30px;
-  }
-
-  .signup-form {
-    background: rgba(255, 255, 255, 0.7);
-    backdrop-filter: blur(10px);
-    padding: 40px 35px;
-    border-radius: 18px;
-    max-width: 600px;
-    width: 100%;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
-    margin: 100px;
-  }
-
-  .form-title {
-    text-align: center;
-    font-size: 28px;
-    font-weight: 700;
-    color: #0d2f6a;
-    margin-bottom: 25px;
-  }
-
-  .form-group {
-    margin-bottom: 18px;
-  }
-
-  .form-group label {
-    display: block;
-    font-weight: 600;
-    margin-bottom: 6px;
-    color: #333;
-  }
-
-  .form-group input,
-  .form-group select {
-    width: 100%;
-    padding: 12px;
-    border-radius: 10px;
-    border: 1px solid #ccc;
-    background: #f9f9f9;
-    font-size: 0.95rem;
-    transition: 0.3s ease;
-  }
-
-  .form-group input:focus,
-  .form-group select:focus {
-    border-color: #00bcd4;
-    background-color: #fff;
-    outline: none;
-  }
-
-  button {
-    width: 100%;
-    background: #00bcd4;
-    color: white;
-    padding: 12px;
-    font-weight: 600;
-    border-radius: 30px;
-    border: none;
-    transition: 0.3s;
-    font-size: 1rem;
-  }
-
-  button:hover {
-    background: #0097a7;
-  }
-
-  .text-link {
-    text-align: center;
-    margin-top: 15px;
-    font-size: 0.95rem;
-  }
-
-  .text-link a {
-    color: #007bff;
-    font-weight: 500;
-    text-decoration: none;
-  }
-
-  .text-link a:hover {
-    text-decoration: underline;
-  }
-
-  .alert {
-    text-align: center;
-    font-size: 0.95rem;
-    margin-bottom: 15px;
-    font-weight: 500;
-  }
-
-  @media (max-width: 600px) {
-    .signup-form {
-      padding: 30px 20px;
+    function showError(msg) {
+        const box = document.getElementById('stepError');
+        if (!msg) { box.classList.add('d-none'); box.textContent = ''; return; }
+        box.innerHTML = `<i class="fas fa-circle-exclamation"></i> ${msg}`;
+        box.classList.remove('d-none');
     }
-  }
-</style>
+
+    function renderStep() {
+        document.querySelectorAll('.step-pane').forEach(p => {
+            p.classList.toggle('active', Number(p.dataset.pane) === currentStep);
+        });
+        document.querySelectorAll('.wizard-step').forEach(s => {
+            const n = Number(s.dataset.step);
+            s.classList.toggle('active', n === currentStep);
+            s.classList.toggle('done', n < currentStep);
+            const circle = s.querySelector('.wizard-circle');
+            circle.innerHTML = n < currentStep ? '<i class="fas fa-check"></i>' : String(n);
+        });
+
+        const pct = ((currentStep - 1) / (totalSteps - 1)) * 76;
+        document.getElementById('wizardProgressLine').style.width = pct + '%';
+        document.getElementById('stepSubtitle').textContent = subtitles[currentStep];
+        document.getElementById('prevBtn').style.visibility = currentStep === 1 ? 'hidden' : 'visible';
+        document.getElementById('nextBtn').classList.toggle('d-none', currentStep === totalSteps);
+        document.getElementById('submitBtn').classList.toggle('d-none', currentStep !== totalSteps);
+        showError('');
+    }
+
+    function validateStep(step) {
+        if (step === 1) {
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const age = document.getElementById('age').value;
+            const gender = document.getElementById('gender').value;
+            const dob = document.getElementById('dob').value;
+            if (!name) return 'Please enter your full name.';
+            if (!email || !email.includes('@')) return 'Please enter a valid email address.';
+            if (!age || Number(age) < 10) return 'Please enter a valid age.';
+            if (!gender) return 'Please select your gender.';
+            if (!dob) return 'Please select your date of birth.';
+        } else if (step === 2) {
+            const h = parseFloat(document.getElementById('height').value);
+            const w = parseFloat(document.getElementById('weight').value);
+            if (!h || h < 50 || h > 260) return 'Please enter a valid height in cm (50–260).';
+            if (!w || w < 20 || w > 300) return 'Please enter a valid weight in kg (20–300).';
+        } else if (step === 3) {
+            const pw = document.getElementById('password').value;
+            const cpw = document.getElementById('confirm_password').value;
+            if (!pw) return 'Please create a password.';
+            if (pw.length > 10) return 'Password must be 10 characters or fewer.';
+            if (pw !== cpw) return 'Passwords do not match.';
+        }
+        return '';
+    }
+
+    function changeStep(delta) {
+        if (delta > 0) {
+            const err = validateStep(currentStep);
+            if (err) { showError(err); return; }
+        }
+        currentStep = Math.max(1, Math.min(totalSteps, currentStep + delta));
+        renderStep();
+    }
+
+    function jumpToStep(target) {
+        if (target <= currentStep) {
+            currentStep = target;
+            renderStep();
+        } else {
+            for (let s = currentStep; s < target; s++) {
+                const err = validateStep(s);
+                if (err) { showError(err); return; }
+            }
+            currentStep = target;
+            renderStep();
+        }
+    }
+
+    function selectLevel(level) {
+        document.getElementById('fitness_level').value = level;
+        document.querySelectorAll('.level-card').forEach(c => {
+            c.classList.toggle('selected', c.dataset.level === level);
+        });
+    }
+
+    function calcBmi() {
+        const h = parseFloat(document.getElementById('height').value);
+        const w = parseFloat(document.getElementById('weight').value);
+        if (h >= 50 && w >= 20) {
+            const bmi = (w / ((h / 100) ** 2)).toFixed(1);
+            let status = 'Normal', cls = 'ft-badge-emerald';
+            if (bmi < 18.5) { status = 'Underweight'; cls = 'ft-badge-indigo'; }
+            else if (bmi >= 30) { status = 'Obese'; cls = 'ft-badge-red'; }
+            else if (bmi >= 25) { status = 'Overweight'; cls = 'ft-badge-amber'; }
+            document.getElementById('bmiVal').textContent = bmi;
+            document.getElementById('bmiHint').textContent = 'Calculated from your height & weight';
+            document.getElementById('bmiBadgeWrap').innerHTML = `<span class="ft-badge ${cls}">${status}</span>`;
+        } else {
+            document.getElementById('bmiVal').textContent = '—';
+            document.getElementById('bmiHint').textContent = 'Enter height & weight to calculate';
+            document.getElementById('bmiBadgeWrap').innerHTML = '';
+        }
+    }
+
+    document.getElementById('height').addEventListener('input', calcBmi);
+    document.getElementById('weight').addEventListener('input', calcBmi);
+
+    document.getElementById('photo').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        document.getElementById('photoLabel').textContent = file.name;
+        document.getElementById('photoPreview').innerHTML = `<img src="${URL.createObjectURL(file)}" alt="Preview">`;
+    });
+
+    function checkPwMatch() {
+        const pw = document.getElementById('password').value;
+        const cpw = document.getElementById('confirm_password').value;
+        const msg = document.getElementById('pwMatchMsg');
+        if (!pw && !cpw) {
+            msg.className = 'small mt-2 text-muted';
+            msg.innerHTML = '<i class="fas fa-shield-halved me-1"></i> Password must be up to 10 characters and match confirmation.';
+        } else if (cpw && pw === cpw) {
+            msg.className = 'small mt-2 text-success fw-semibold';
+            msg.innerHTML = '<i class="fas fa-check-circle me-1"></i> Passwords match!';
+        } else if (cpw) {
+            msg.className = 'small mt-2 text-danger fw-semibold';
+            msg.innerHTML = '<i class="fas fa-times-circle me-1"></i> Passwords do not match.';
+        }
+    }
+    document.getElementById('password').addEventListener('input', checkPwMatch);
+    document.getElementById('confirm_password').addEventListener('input', checkPwMatch);
+
+    document.getElementById('signupWizardForm').addEventListener('submit', e => {
+        const err = validateStep(3);
+        if (err) {
+            e.preventDefault();
+            showError(err);
+        }
+    });
+</script>
 {% endblock %}

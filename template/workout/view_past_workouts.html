@@ -1,215 +1,65 @@
 {% extends 'workout/base_work.html' %}
 {% load static %}
 {% block content %}
-
-<div class="workout-container">
-    <h2>Your Workout Records</h2>
-
-    <!-- Search Form -->
-    <form method="get" class="search-form">
-        <label for="date">Search by Date:</label>
-        <input type="date" name="date" id="date" value="{{ request.GET.date }}">
-        <button type="submit">Search</button>
+<div class="ft-page-header">
+    <div>
+        <h1 class="ft-page-title">Past Workouts</h1>
+        <p class="ft-page-subtitle">
+            {% if request.GET.date %}Showing records for <strong>{{ request.GET.date }}</strong>{% else %}Showing today's logged workouts{% endif %}
+        </p>
+    </div>
+    <form method="get" class="d-flex align-items-center gap-2 flex-wrap">
+        <input class="ft-input" type="date" name="date" id="date" value="{{ request.GET.date }}" style="width:auto;">
+        <button type="submit" class="ft-btn ft-btn-primary ft-btn-sm"><i class="fas fa-search"></i> Search</button>
     </form>
-
-    <!-- Display Selected Date Info -->
-    {% if request.GET.date %}
-        <p class="date-info">Showing records for: <strong>{{ request.GET.date }}</strong></p>
-    {% else %}
-        <p class="date-info">Showing today's workout records</p>
-    {% endif %}
-
-    <!-- Workout Table -->
-    {% if data %}
-        <table class="workout-table">
-            <thead>
-                <tr>
-                    <th>S.No</th>
-                    <th>Workout Type</th>
-                    <th>Workout Name</th>
-                    <th>Duration</th>
-                    <th>Date</th>
-                    <th>Time</th>
-                    <th>Calories Burned</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for i in data %}
-                    <tr>
-                        <td>{{ forloop.counter }}</td>
-                        <td>{{ i.workout_type }}</td>
-                        <td>{{ i.workout_name }}</td>
-                        <td>{{ i.workout_duration }} mins</td>
-                        <td>{{ i.workout_date|date:"Y-m-d" }}</td>
-                        <td>{{ i.workout_date|date:"h:i A" }}</td>
-                        <td>{{ i.calories_burned }} kcal</td>
-                        <td><a href="{% url 'delete_workout' pk=i.id %}">Delete</a></td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    {% else %}
-        <p class="no-records">No workout records found.</p>
-    {% endif %}
 </div>
 
-<!-- =================== STYLE =================== -->
-<style>
-    /* Reset and Base */
-    * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-    }
-    body {
-        background-color: #d0f0fd;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        color: #333;
-    }
-    
-    /* Container */
-    .workout-container {
-        max-width: 1100px;
-        margin: 50px auto;
-        background: #ffffff;
-        padding: 40px;
-        border-radius: 15px;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-    }
-    
-    /* Header */
-    .workout-container h2 {
-        text-align: center;
-        color: #0077b6;
-        font-size: 36px;
-        margin-bottom: 30px;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-    }
-    
-    /* Search Form */
-    .search-form {
-        display: flex;
-        justify-content: center;
-        flex-wrap: wrap;
-        gap: 15px;
-        margin-bottom: 30px;
-    }
-    .search-form label {
-        font-weight: bold;
-        color: #0077b6;
-        font-size: 18px;
-    }
-    .search-form input[type="date"] {
-        padding: 10px;
-        background-color: #ffffff;
-        border: 2px solid #00b4d8;
-        border-radius: 8px;
-        color: #333;
-    }
-    .search-form button {
-        padding: 10px 20px;
-        background-color: #00b4d8;
-        border: none;
-        color: white;
-        font-weight: bold;
-        border-radius: 8px;
-        cursor: pointer;
-        transition: all 0.3s ease;
-    }
-    .search-form button:hover {
-        background-color: #0096c7;
-        transform: scale(1.05);
-    }
-    
-    /* Date Info */
-    .date-info {
-        text-align: center;
-        font-size: 18px;
-        margin-bottom: 20px;
-        color: #555;
-    }
-    
-    /* Table Styling */
-    .workout-table {
-        width: 100%;
-        border-collapse: collapse;
-        border-radius: 10px;
-        overflow: hidden;
-        background-color: #ffffff;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
-    }
-    .workout-table th, .workout-table td {
-        padding: 14px 20px;
-        text-align: center;
-    }
-    .workout-table th {
-        background-color: #0077b6;
-        color: #fff;
-        font-size: 17px;
-    }
-    .workout-table td {
-        background-color: #f8fbff;
-        font-size: 16px;
-        color: #333;
-    }
-    .workout-table tr:nth-child(even) td {
-        background-color: #eef5fb;
-    }
-    .workout-table tr:hover td {
-        background-color: #dff1ff;
-    }
-    
-    /* Delete Button */
-    .workout-table a {
-        background-color: #e63946;
-        color: white;
-        padding: 6px 14px;
-        border-radius: 6px;
-        text-decoration: none;
-        font-weight: bold;
-        transition: background-color 0.3s, transform 0.3s;
-    }
-    .workout-table a:hover {
-        background-color: #d62828;
-        transform: scale(1.05);
-    }
-    
-    /* No Records */
-    .no-records {
-        text-align: center;
-        font-size: 18px;
-        margin-top: 25px;
-        color: #777;
-    }
-    
-    /* Responsive */
-    @media (max-width: 768px) {
-        .workout-container {
-            padding: 25px;
-        }
-    
-        .search-form {
-            flex-direction: column;
-        }
-    
-        .search-form input,
-        .search-form button {
-            width: 100%;
-        }
-    
-        .workout-container h2 {
-            font-size: 28px;
-        }
-    
-        .workout-table th,
-        .workout-table td {
-            font-size: 14px;
-            padding: 10px;
-        }
-    }
-    </style>
-    
-
+<div class="ft-table-wrap">
+    {% if data %}
+        <div class="ft-table-scroll">
+            <table class="ft-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Type</th>
+                        <th>Workout</th>
+                        <th>Duration</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Calories Burned</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in data %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>
+                                <span class="ft-badge {% if 'Loss' in i.workout_type or 'loss' in i.workout_type %}ft-badge-red{% else %}ft-badge-emerald{% endif %}">
+                                    {{ i.workout_type }}
+                                </span>
+                            </td>
+                            <td class="fw-semibold">{{ i.workout_name }}</td>
+                            <td>{{ i.workout_duration }} mins</td>
+                            <td>{{ i.workout_date|date:"Y-m-d" }}</td>
+                            <td class="text-muted">{{ i.workout_date|date:"h:i A" }}</td>
+                            <td class="fw-bold" style="color:var(--ft-primary);">{{ i.calories_burned }} kcal</td>
+                            <td>
+                                <a href="{% url 'delete_workout' pk=i.pk %}" class="ft-btn ft-btn-danger ft-btn-sm" onclick="return confirm('Delete this workout record?');">
+                                    <i class="fas fa-trash"></i> Delete
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="fas fa-dumbbell fa-2x mb-2 opacity-50"></i>
+            <p class="mb-3">No workout records found for this date.</p>
+            <a href="{% url 'add_workout' %}" class="ft-btn ft-btn-primary ft-btn-sm">Log a Workout</a>
+        </div>
+    {% endif %}
+</div>
 {% endblock %}

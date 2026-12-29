@@ -10,20 +10,28 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.1/ref/settings/
 """
 
+import os
 from pathlib import Path
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Load environment variables from .env in project root
+load_dotenv(BASE_DIR / '.env')
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-s#n9g_!2r%2eo(1f+q)yrt_(6+vhhq-oul54c)5i)q#4-b!$#p'
+SECRET_KEY = os.getenv(
+    'DJANGO_SECRET_KEY',
+    'django-insecure-s#n9g_!2r%2eo(1f+q)yrt_(6+vhhq-oul54c)5i)q#4-b!$#p',
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv('DJANGO_DEBUG', 'True').lower() in ('1', 'true', 'yes')
 
 ALLOWED_HOSTS = []
 # settings.py
@@ -135,3 +143,17 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# =====================================================================
+# Razorpay Payment Gateway Settings (loaded from .env)
+# =====================================================================
+RAZORPAY_KEY_ID = os.getenv('RAZORPAY_KEY_ID', 'rzp_test_placeholder').strip()
+RAZORPAY_KEY_SECRET = os.getenv('RAZORPAY_KEY_SECRET', 'placeholder_secret').strip()
+RAZORPAY_WEBHOOK_SECRET = os.getenv('RAZORPAY_WEBHOOK_SECRET', '').strip()
+RAZORPAY_CURRENCY = os.getenv('RAZORPAY_CURRENCY', 'INR').strip() or 'INR'
+RAZORPAY_DEMO_MODE = os.getenv('RAZORPAY_DEMO_MODE', '').strip().lower() in ('1', 'true', 'yes') or (
+    not RAZORPAY_KEY_ID
+    or not RAZORPAY_KEY_SECRET
+    or 'placeholder' in RAZORPAY_KEY_ID.lower()
+    or 'placeholder' in RAZORPAY_KEY_SECRET.lower()
+)

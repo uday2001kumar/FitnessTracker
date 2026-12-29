@@ -1,0 +1,159 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing History — Fitness Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark ft-navbar sticky-top">
+    <div class="container">
+        <a class="ft-brand" href="{% url 'home' %}">
+            <span class="ft-brand-icon"><i class="fas fa-bolt"></i></span>
+            <span>Fitness<span class="accent">Tracker</span></span>
+        </a>
+        <div class="ms-auto d-flex align-items-center gap-2 flex-wrap">
+            <a class="ft-nav-link" href="{% url 'home' %}">Dashboard</a>
+            {% if not is_paid_active %}
+                <a class="ft-nav-link" href="{% url 'pricing' %}">Plans</a>
+            {% endif %}
+            <a class="ft-nav-link" href="{% url 'profileview' %}">Profile</a>
+            <a class="ft-btn ft-btn-danger ft-btn-sm" href="{% url 'logout' %}">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-5">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="ft-alert ft-alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="rounded-4 p-4 p-md-5 mb-4 text-white" style="background:radial-gradient(circle at 90% 10%,rgba(249,115,22,0.28),transparent 42%),#0b1120;box-shadow:var(--ft-shadow);">
+        <div class="row align-items-center g-3">
+            <div class="col-md-8">
+                <div class="small text-uppercase fw-bold mb-2" style="color:#fdba74;letter-spacing:0.08em;">Current Membership</div>
+                {% if subscription %}
+                    <h2 class="fw-bold mb-1">
+                        {{ subscription.plan.name }} Plan
+                        <span class="ft-badge ms-2 {% if subscription.status == 'active' %}ft-badge-emerald{% elif subscription.status == 'cancelled' %}ft-badge-slate{% else %}ft-badge-red{% endif %}">
+                            {{ subscription.get_status_display }}
+                        </span>
+                    </h2>
+                    <p class="mb-0 text-light opacity-75">
+                        Billing: {{ subscription.get_billing_cycle_display }}
+                        {% if subscription.end_date %}
+                            &bull; Valid until <strong>{{ subscription.end_date|date:"d M Y" }}</strong>
+                            {% if subscription.days_remaining %}
+                                &bull; <span style="color:#6ee7b7;font-weight:600;">{{ subscription.days_remaining }} day{{ subscription.days_remaining|pluralize }} left</span>
+                            {% endif %}
+                        {% else %}
+                            &bull; No expiration
+                        {% endif %}
+                    </p>
+                    {% if is_paid_active %}
+                        <div class="small mt-2" style="color:#fde68a;">
+                            <i class="fas fa-lock me-1"></i> Plan switching is locked while this membership is active. Cancel below to choose a different plan.
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <h2 class="fw-bold mb-1">Free Plan</h2>
+                    <p class="mb-0 text-light opacity-75">Upgrade to Pro or Elite to unlock analytics and coaching features.</p>
+                {% endif %}
+            </div>
+            <div class="col-md-4 text-md-end">
+                <div class="mb-2 small text-light opacity-75">Total Spent: <strong class="fs-5 text-white">₹{{ total_spent }}</strong></div>
+                <div class="d-flex gap-2 justify-content-md-end flex-wrap">
+                    {% if is_paid_active %}
+                        <form method="post" action="{% url 'cancel_subscription' %}" onsubmit="return confirm('Cancel your active {{ subscription.plan.name }} plan? After cancelling, you will be able to select a new plan.');">
+                            {% csrf_token %}
+                            <button type="submit" class="ft-btn ft-btn-danger ft-btn-sm">
+                                <i class="fas fa-ban"></i> Cancel Plan
+                            </button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'pricing' %}" class="ft-btn ft-btn-primary ft-btn-sm">
+                            <i class="fas fa-crown"></i> Choose a Plan
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="ft-table-wrap">
+        <div class="px-4 py-3 border-bottom d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0"><i class="fas fa-receipt me-2 text-primary"></i>Payment History</h5>
+            {% if demo_mode %}
+                <span class="ft-badge ft-badge-amber">Demo Mode</span>
+            {% endif %}
+        </div>
+
+        {% if payments %}
+            <div class="ft-table-scroll">
+                <table class="ft-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Plan</th>
+                            <th>Cycle</th>
+                            <th>Amount</th>
+                            <th>Order ID</th>
+                            <th>Status</th>
+                            <th>Mode</th>
+                            <th>Receipt</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in payments %}
+                            <tr>
+                                <td class="text-nowrap">{{ p.created_at|date:"d M Y, h:i A" }}</td>
+                                <td class="fw-semibold">{{ p.plan.name|default:"—" }}</td>
+                                <td class="text-capitalize">{{ p.billing_cycle }}</td>
+                                <td class="fw-bold">₹{{ p.amount }}</td>
+                                <td class="font-monospace small">{{ p.razorpay_order_id }}</td>
+                                <td>
+                                    {% if p.status == 'paid' %}
+                                        <span class="ft-badge ft-badge-emerald">Paid</span>
+                                    {% elif p.status == 'failed' %}
+                                        <span class="ft-badge ft-badge-red">Failed</span>
+                                    {% else %}
+                                        <span class="ft-badge ft-badge-slate">Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="ft-badge {% if p.payment_mode == 'demo' %}ft-badge-amber{% else %}ft-badge-indigo{% endif %}">
+                                        {{ p.get_payment_mode_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if p.status == 'paid' %}
+                                        <a href="{% url 'payment_success' payment_id=p.id %}" class="ft-btn ft-btn-outline ft-btn-sm">View</a>
+                                    {% else %}
+                                        <span class="text-muted small">—</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="fas fa-credit-card fa-2x mb-2 opacity-50"></i>
+                <p class="mb-3">No payments yet.</p>
+                <a href="{% url 'pricing' %}" class="ft-btn ft-btn-primary ft-btn-sm">Explore Plans</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

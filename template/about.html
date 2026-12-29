@@ -1,80 +1,50 @@
 {% extends 'index.html' %}
 {% load static %}
+{% block title %}About — Fitness Tracker{% endblock %}
+
 {% block content %}
-<style>
-    body {
-        margin: 0;
-        padding: 0;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        background: linear-gradient(135deg, #f9fbe7, #e0f7fa); /* Soft yellow-green to sky blue */
-    }
+<div class="ft-auth-bg" style="align-items:flex-start;padding-top:130px;">
+    <div class="container" style="max-width:960px;">
+        <div class="text-center text-white mb-5">
+            <span class="ft-badge ft-badge-orange mb-3">About Our Platform</span>
+            <h1 class="fw-bold display-5" style="letter-spacing:-0.03em;">Designed to keep you consistent.</h1>
+            <p class="text-light opacity-75 fs-5 mx-auto" style="max-width:640px;">
+                Fitness Tracker brings workouts, nutrition, body metrics, and membership management together in one fast, clean experience.
+            </p>
+        </div>
 
-    .about-section {
-        min-height: 90vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 50px 20px;
-    }
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="ft-card h-100">
+                    <div class="ft-kpi-icon mb-3" style="background:#fff7ed;color:#f97316;"><i class="fas fa-dumbbell"></i></div>
+                    <h5 class="fw-bold">Workouts Made Simple</h5>
+                    <p class="text-muted small mb-0">Whether your goal is weight loss or muscle gain, log exercises effortlessly and measure your progress over time.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="ft-card h-100">
+                    <div class="ft-kpi-icon mb-3" style="background:#ecfdf5;color:#10b981;"><i class="fas fa-utensils"></i></div>
+                    <h5 class="fw-bold">Smarter Nutrition</h5>
+                    <p class="text-muted small mb-0">Understand what fuels your training with calorie tracking, curated food guides, and daily comparisons.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="ft-card h-100">
+                    <div class="ft-kpi-icon mb-3" style="background:#eef2ff;color:#6366f1;"><i class="fas fa-heart-pulse"></i></div>
+                    <h5 class="fw-bold">Clear Body Metrics</h5>
+                    <p class="text-muted small mb-0">Monitor BMI, BMR, body fat %, lean mass, and standard weight indicators automatically from your profile.</p>
+                </div>
+            </div>
+        </div>
 
-    .about-card {
-        background: #ffffff;
-        color: #333;
-        border-radius: 20px;
-        padding: 40px;
-        max-width: 850px;
-        width: 100%;
-        box-shadow: 0 4px 25px rgba(0, 0, 0, 0.1);
-        border: 2px solid #b2dfdb; /* Teal border */
-    }
-
-    .about-card h2 {
-        font-size: 36px;
-        margin-bottom: 25px;
-        color: #009688; /* Teal */
-        text-align: center;
-    }
-
-    .about-card p {
-        font-size: 18px;
-        line-height: 1.8;
-        margin-bottom: 20px;
-        text-align: justify;
-        color: #444;
-    }
-
-    .about-card strong {
-        color: #f57c00; /* Orange accent */
-    }
-
-    @media screen and (max-width: 768px) {
-        .about-card {
-            padding: 25px;
-        }
-
-        .about-card h2 {
-            font-size: 28px;
-        }
-
-        .about-card p {
-            font-size: 16px;
-        }
-    }
-</style>
-
-
-<div class="about-section">
-    <div class="about-card">
-        <h2>About Fitness Tracker</h2>
-        <p>
-            Welcome to <strong>Fitness Tracker</strong>, your all-in-one companion for monitoring your health and well-being.
-            Our platform helps you stay consistent with your workouts, track nutrition, and visualize your progress.
-        </p>
-        <p>
-            Whether you're working toward weight loss, muscle gain, or just living a healthy lifestyle, we've got features tailored for every goal.
-        </p>
-        <p><strong>Start your fitness transformation today and make every rep count! 💪🔥</strong></p>
+        <div class="ft-card mt-4 text-center p-5">
+            <h3 class="fw-bold mb-2">Start your transformation today</h3>
+            <p class="text-muted mb-4">Make every rep and every meal count with a free account.</p>
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <a href="{% url 'signup' %}" class="ft-btn ft-btn-primary px-4">Create Free Account</a>
+                <a href="{% url 'pricing' %}" class="ft-btn ft-btn-outline px-4">Explore Plans</a>
+            </div>
+        </div>
     </div>
 </div>
-
 {% endblock %}

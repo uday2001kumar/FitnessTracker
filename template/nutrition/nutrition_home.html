@@ -1,122 +1,71 @@
 {% extends 'nutrition/nutrition_base.html' %}
 {% load static %}
 {% block content %}
-<style>
-    body {
-        background: linear-gradient(135deg, #1e2a47, #253b64, #3e4d76); /* Darker shades */
-        margin: 0;
-        padding: 0;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        color: #f0f0f0;
-    }
-
-    h1 {
-        font-size: 3rem;
-        text-align: center;
-        color: #e74c3c; /* Vibrant Red */
-        font-weight: 900;
-        margin-bottom: 2.5rem;
-        letter-spacing: 1.5px;
-    }
-
-    h3 {
-        font-size: 1.2rem;
-        font-weight: 700;
-        margin-bottom: 1rem;
-        color: #ffffff;
-    }
-
-    p {
-        font-size: 1.1rem;
-        font-weight: 500;
-        margin: 0;
-        color: #f1f1f1;
-    }
-
-    .dashboard-flex {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 2rem;
-        justify-content: center;
-        margin: 0 3rem 3rem;
-    }
-
-    .card {
-        flex: 1 1 240px;
-        border-radius: 20px;
-        padding: 1.8rem;
-        text-align: center;
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
-        background: rgba(255, 255, 255, 0.15);
-        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
-        backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .card:hover {
-        transform: translateY(-8px);
-        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4);
-    }
-
-    .card1 { border-left: 8px solid #e74c3c; background: #e74c3c; }  /* Red */
-    .card2 { border-left: 8px solid #16a085; background: #16a085; }  /* Teal */
-    .card3 { border-left: 8px solid #f39c12; background: #f39c12; }  /* Orange */
-    .card4 { border-left: 8px solid #2980b9; background: #2980b9; }  /* Blue */
-    .card5 { border-left: 8px solid #8e44ad; background: #8e44ad; }  /* Purple */
-    .card6 { border-left: 8px solid #f39c12; background: #f39c12; }  /* Orange */
-
-    @media (max-width: 768px) {
-        .dashboard-flex {
-            margin: 0 1rem;
-        }
-
-        .card {
-            flex: 1 1 100%;
-        }
-
-        h1 {
-            font-size: 2.5rem;
-        }
-    }
-</style>
-
-<h1>🥦 Nutrition Dashboard</h1>
-
-<div class="dashboard-flex">
-    <div class="card card1">
-        <h3>🥗 Total Nutrition Logs</h3>
-        <p>{{ total_nutritions }}</p>
+<div class="ft-page-header">
+    <div>
+        <h1 class="ft-page-title">Nutrition Dashboard</h1>
+        <p class="ft-page-subtitle">Daily intake &amp; calorie overview for {{ today|date:"F j, Y" }}</p>
     </div>
-
-    <div class="card card2">
-        <h3>✅ Consumed Today</h3>
-        <p>{{ consumed_today }}</p>
-    </div>
-
-    <div class="card card3">
-        <h3>🔥 Calories Consumed</h3>
-        <p>{{ calories_consumed_today }} kcal</p>
-    </div>
-
-    <div class="card card4">
-        <h3>🎯 Goal</h3>
-        <p>{{ calories_consumed_today }}/2500 kcal</p>
-    </div>
-
-    <div class="card card6">
-        <h3>🗓️ Date</h3>
-        <p>{{ today|date:"F j, Y" }}</p>
+    <div class="d-flex gap-2">
+        <a href="{% url 'nutritions' %}" class="ft-btn ft-btn-outline ft-btn-sm"><i class="fas fa-utensils"></i> Food Plans</a>
+        <a href="{% url 'add_nutrition' %}" class="ft-btn ft-btn-emerald ft-btn-sm"><i class="fas fa-plus"></i> Add Meal</a>
     </div>
 </div>
 
-<div class="dashboard-flex">
-    <div class="card card5">
-        <h3>🍴 Total Meals</h3>
-        <p>{{ total_meals_today }}</p>
-        <p>{{ nutrition_type_today }}</p>
-        <h3 style="margin-top: 1rem;">⚖️ Avg. Calories / Meal</h3>
-        <p>{{ avg_calories }} kcal</p>
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="ft-kpi-card h-100">
+            <div class="ft-kpi-icon" style="background:#ecfdf5;color:#10b981;"><i class="fas fa-bowl-food"></i></div>
+            <span class="ft-kpi-label">Total Nutrition Logs</span>
+            <div class="ft-kpi-value">{{ total_nutritions }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="ft-kpi-card h-100">
+            <div class="ft-kpi-icon" style="background:#f0f9ff;color:#0284c7;"><i class="fas fa-circle-check"></i></div>
+            <span class="ft-kpi-label">Consumed Today</span>
+            <div class="ft-kpi-value">{{ consumed_today }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="ft-kpi-card h-100">
+            <div class="ft-kpi-icon" style="background:#fff7ed;color:#f97316;"><i class="fas fa-fire"></i></div>
+            <span class="ft-kpi-label">Calories Consumed</span>
+            <div class="ft-kpi-value">{{ calories_consumed_today }} <small class="fs-6 text-muted fw-semibold">kcal</small></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="ft-kpi-card h-100">
+            <div class="ft-kpi-icon" style="background:#eef2ff;color:#6366f1;"><i class="fas fa-bullseye"></i></div>
+            <span class="ft-kpi-label">Daily Goal</span>
+            <div class="ft-kpi-value">{{ calories_consumed_today }}<small class="fs-6 text-muted fw-semibold">/2500 kcal</small></div>
+        </div>
     </div>
 </div>
 
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="ft-card h-100 d-flex align-items-center justify-content-between gap-3">
+            <div>
+                <div class="ft-kpi-label mb-1">Total Meals Today</div>
+                <div class="fs-3 fw-bold">{{ total_meals_today }}</div>
+                {% if nutrition_type_today %}<span class="ft-badge ft-badge-emerald mt-2">{{ nutrition_type_today }}</span>{% endif %}
+            </div>
+            <div class="ft-kpi-icon" style="background:#ecfdf5;color:#10b981;width:54px;height:54px;font-size:1.35rem;">
+                <i class="fas fa-utensils"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="ft-card h-100 d-flex align-items-center justify-content-between gap-3">
+            <div>
+                <div class="ft-kpi-label mb-1">Avg. Calories / Meal</div>
+                <div class="fs-3 fw-bold">{{ avg_calories }} <small class="fs-6 text-muted fw-semibold">kcal</small></div>
+            </div>
+            <div class="ft-kpi-icon" style="background:#fffbeb;color:#d97706;width:54px;height:54px;font-size:1.35rem;">
+                <i class="fas fa-scale-balanced"></i>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

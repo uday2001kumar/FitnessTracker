@@ -1,0 +1,107 @@
+{% extends 'admin/admin_base.html' %}
+{% load static %}
+{% block content %}
+<div class="ft-page-header">
+    <div>
+        <h1 class="ft-page-title">Payments &amp; Subscriptions</h1>
+        <p class="ft-page-subtitle">Monitor Razorpay revenue, active plans, and transaction history.</p>
+    </div>
+    {% if demo_mode %}
+        <span class="ft-badge ft-badge-amber" style="padding:7px 14px;font-size:0.84rem;">
+            <i class="fas fa-flask"></i> Razorpay Demo Mode
+        </span>
+    {% endif %}
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="ft-kpi-card h-100">
+            <div class="ft-kpi-icon" style="background:#ecfdf5;color:#10b981;"><i class="fas fa-indian-rupee-sign"></i></div>
+            <span class="ft-kpi-label">Total Revenue</span>
+            <div class="ft-kpi-value">₹{{ total_revenue }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="ft-kpi-card h-100">
+            <div class="ft-kpi-icon" style="background:#eef2ff;color:#6366f1;"><i class="fas fa-crown"></i></div>
+            <span class="ft-kpi-label">Active Paid Plans</span>
+            <div class="ft-kpi-value">{{ active_paid_subs }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="ft-kpi-card h-100">
+            <div class="ft-kpi-icon" style="background:#fff7ed;color:#f97316;"><i class="fas fa-circle-check"></i></div>
+            <span class="ft-kpi-label">Successful Payments</span>
+            <div class="ft-kpi-value">{{ paid_count }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="ft-kpi-card h-100">
+            <div class="ft-kpi-icon" style="background:#fef2f2;color:#ef4444;"><i class="fas fa-circle-xmark"></i></div>
+            <span class="ft-kpi-label">Failed Attempts</span>
+            <div class="ft-kpi-value">{{ failed_count }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex gap-2 flex-wrap mb-3">
+    <a href="{% url 'admin_payments' %}" class="ft-btn ft-btn-sm {% if not status_filter %}ft-btn-dark{% else %}ft-btn-outline{% endif %}">All</a>
+    <a href="{% url 'admin_payments' %}?status=paid" class="ft-btn ft-btn-sm {% if status_filter == 'paid' %}ft-btn-emerald{% else %}ft-btn-outline{% endif %}">Paid</a>
+    <a href="{% url 'admin_payments' %}?status=created" class="ft-btn ft-btn-sm {% if status_filter == 'created' %}ft-btn-indigo{% else %}ft-btn-outline{% endif %}">Pending</a>
+    <a href="{% url 'admin_payments' %}?status=failed" class="ft-btn ft-btn-sm {% if status_filter == 'failed' %}ft-btn-danger{% else %}ft-btn-outline{% endif %}">Failed</a>
+</div>
+
+<div class="ft-table-wrap">
+    {% if payments %}
+        <div class="ft-table-scroll">
+            <table class="ft-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>User</th>
+                        <th>Plan</th>
+                        <th>Cycle</th>
+                        <th>Amount</th>
+                        <th>Order ID</th>
+                        <th>Payment ID</th>
+                        <th>Status</th>
+                        <th>Mode</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in payments %}
+                        <tr>
+                            <td class="text-nowrap">{{ p.created_at|date:"d M Y H:i" }}</td>
+                            <td>
+                                <div class="fw-semibold">{{ p.user.name }}</div>
+                                <div class="small text-muted">{{ p.user.email }}</div>
+                            </td>
+                            <td class="fw-semibold">{{ p.plan.name|default:"—" }}</td>
+                            <td class="text-capitalize">{{ p.billing_cycle }}</td>
+                            <td class="fw-bold">₹{{ p.amount }}</td>
+                            <td class="font-monospace small">{{ p.razorpay_order_id }}</td>
+                            <td class="font-monospace small">{{ p.razorpay_payment_id|default:"—" }}</td>
+                            <td>
+                                {% if p.status == 'paid' %}
+                                    <span class="ft-badge ft-badge-emerald">Paid</span>
+                                {% elif p.status == 'failed' %}
+                                    <span class="ft-badge ft-badge-red">Failed</span>
+                                {% else %}
+                                    <span class="ft-badge ft-badge-slate">Pending</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="ft-badge {% if p.payment_mode == 'demo' %}ft-badge-amber{% else %}ft-badge-indigo{% endif %}">
+                                    {{ p.get_payment_mode_display }}
+                                </span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="text-center text-muted py-5">No payment transactions found.</div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,103 +1,75 @@
 {% extends 'nutrition/nutrition_base.html' %}
-
 {% block content %}
-<div style="padding: 2rem;">
-  <h2 style="font-size: 2.5rem; color: #2c3e50; margin-bottom: 2rem;">🍽️ Personalized Nutrition Suggestions</h2>
+<div class="ft-page-header">
+  <div>
+    <h1 class="ft-page-title">Personalized Nutrition Suggestions</h1>
+    <p class="ft-page-subtitle">Balanced meal ideas aligned to your gender and fitness goal.</p>
+  </div>
+</div>
 
-  <!-- MALE - WEIGHT LOSS -->
-  <section style="background: #a1d4db; border-radius: 15px; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 8px 16px rgba(0,0,0,0.1);">
-    <h3 style="color: #00796b;">👨 Male - Weight Loss</h3>
-    <p>Focus on high-protein, low-calorie foods to burn fat and preserve muscle mass.</p>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 1rem;">
-      <div style="background:#00796b; padding:1rem; border-radius:15px;">
-        <h4>Grilled Chicken Breast</h4>
-        <p>Lean source of protein to support muscle maintenance while reducing fat.</p>
+<div class="row g-4">
+  <div class="col-12">
+    <div class="ft-card">
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <span class="ft-badge ft-badge-indigo"><i class="fas fa-person"></i> Male</span>
+        <span class="ft-badge ft-badge-emerald">Weight Loss</span>
       </div>
-      <div style="background:#00796b; padding:1rem; border-radius:15px;">
-        <h4>Green Leafy Salads</h4>
-        <p>Low in calories and high in fiber, keeps you full longer.</p>
-      </div>
-      <div style="background:#00796b; padding:1rem; border-radius:15px;">
-        <h4>Quinoa</h4>
-        <p>A healthy grain alternative that's rich in protein and helps with satiety.</p>
-      </div>
-      <div style="background:#00796b; padding:1rem; border-radius:15px;">
-        <h4>Boiled Eggs</h4>
-        <p>Filling breakfast option with healthy fats and protein.</p>
+      <p class="text-muted small mb-3">Focus on high-protein, low-calorie foods to burn fat and preserve muscle mass.</p>
+      <div class="row g-3">
+        <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Grilled Chicken Breast</h6><p class="small text-muted mb-0">Lean protein to preserve muscle during fat loss.</p></div></div>
+        <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Green Leafy Salads</h6><p class="small text-muted mb-0">Low in calories, high in fiber to stay full.</p></div></div>
+        <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Quinoa</h6><p class="small text-muted mb-0">Protein-rich grain supporting steady energy.</p></div></div>
+        <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Boiled Eggs</h6><p class="small text-muted mb-0">Filling breakfast with healthy fats and protein.</p></div></div>
       </div>
     </div>
-  </section>
+  </div>
 
-  <!-- MALE - WEIGHT GAIN -->
-  <section style="background: #e38aa8a9; border-radius: 15px; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 8px 16px rgba(0,0,0,0.1);">
-    <h3 style="color: #f06292;">👨 Male - Weight Gain</h3>
-    <p>Increase intake of calorie-dense and protein-rich meals to build mass and strength.</p>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 1rem;">
-      <div style="background:#f06292; padding:1rem; border-radius:15px;">
-        <h4>Peanut Butter Banana Smoothie</h4>
-        <p>Great post-workout drink filled with calories, proteins, and natural sugars.</p>
+  <div class="col-12">
+    <div class="ft-card">
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <span class="ft-badge ft-badge-indigo"><i class="fas fa-person"></i> Male</span>
+        <span class="ft-badge ft-badge-orange">Weight Gain</span>
       </div>
-      <div style="background:#f06292; padding:1rem; border-radius:15px;">
-        <h4>Paneer Paratha with Curd</h4>
-        <p>Healthy fats and dairy protein perfect for gaining healthy weight.</p>
-      </div>
-      <div style="background:#f06292; padding:1rem; border-radius:15px;">
-        <h4>Mixed Dry Fruits & Nuts</h4>
-        <p>Rich in good fats and essential vitamins.</p>
-      </div>
-      <div style="background:#f06292; padding:1rem; border-radius:15px;">
-        <h4>Whole Grain Pasta with Chicken</h4>
-        <p>Balanced carbs and protein to fuel growth and recovery.</p>
+      <p class="text-muted small mb-3">Increase intake of calorie-dense, protein-rich meals to build mass and strength.</p>
+      <div class="row g-3">
+        <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Peanut Butter Smoothie</h6><p class="small text-muted mb-0">Post-workout calories, protein, and natural energy.</p></div></div>
+        <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Paneer Paratha &amp; Curd</h6><p class="small text-muted mb-0">Healthy fats and dairy protein for lean gain.</p></div></div>
+        <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Mixed Dry Fruits &amp; Nuts</h6><p class="small text-muted mb-0">Rich in good fats and essential micronutrients.</p></div></div>
+        <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Chicken Whole-Grain Pasta</h6><p class="small text-muted mb-0">Balanced carbs and protein for recovery.</p></div></div>
       </div>
     </div>
-  </section>
+  </div>
 
-  <!-- FEMALE - WEIGHT LOSS -->
-  <section style="background: #f5e0be; border-radius: 15px; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 8px 16px rgba(0,0,0,0.1);">
-    <h3 style="color: #ffb74d;">👩 Female - Weight Loss</h3>
-    <p>Low-sugar, high-fiber meals with moderate proteins to maintain hormonal balance and reduce weight effectively.</p>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 1rem;">
-      <div style="background:#ffb74d; padding:1rem; border-radius:15px;">
-        <h4>Vegetable Soup with Tofu</h4>
-        <p>Light and nutritious, perfect for dinner or mid-day meals.</p>
+  <div class="col-12">
+    <div class="ft-card">
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <span class="ft-badge ft-badge-orange"><i class="fas fa-person-dress"></i> Female</span>
+        <span class="ft-badge ft-badge-emerald">Weight Loss</span>
       </div>
-      <div style="background:#ffb74d; padding:1rem; border-radius:15px;">
-        <h4>Fruit & Nut Yogurt Bowl</h4>
-        <p>Low-fat yogurt with fruits and chia seeds supports digestion and metabolism.</p>
-      </div>
-      <div style="background:#ffb74d; padding:1rem; border-radius:15px;">
-        <h4>Lentil Salad</h4>
-        <p>Great combination of protein, iron, and fiber to stay energized.</p>
-      </div>
-      <div style="background:#ffb74d; padding:1rem; border-radius:15px;">
-        <h4>Grilled Fish with Steamed Vegetables</h4>
-        <p>Rich in Omega-3s and lean protein.</p>
+      <p class="text-muted small mb-3">Low-sugar, high-fiber meals with moderate protein for balanced fat loss.</p>
+      <div class="row g-3">
+        <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Vegetable Tofu Soup</h6><p class="small text-muted mb-0">Light, nutritious option for lunch or dinner.</p></div></div>
+        <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Fruit &amp; Chia Yogurt Bowl</h6><p class="small text-muted mb-0">Supports digestion and steady energy.</p></div></div>
+        <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Lentil Salad</h6><p class="small text-muted mb-0">Great mix of plant protein, iron, and fiber.</p></div></div>
+        <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Grilled Fish &amp; Veggies</h6><p class="small text-muted mb-0">Rich in Omega-3s and lean protein.</p></div></div>
       </div>
     </div>
-  </section>
+  </div>
 
-  <!-- FEMALE - WEIGHT GAIN -->
-  <section style="background: #dfbfe4; border-radius: 15px; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 8px 16px rgba(0,0,0,0.1);">
-    <h3 style="color: #ba68c8;">👩 Female - Weight Gain</h3>
-    <p>Energy-dense, nutritious foods that promote gradual and healthy weight gain without bloating.</p>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 1rem;">
-      <div style="background:#ba68c8; padding:1rem; border-radius:15px;">
-        <h4>Coconut Milk Kheer with Nuts</h4>
-        <p>Traditional sweet rich in calories and healthy fats.</p>
+  <div class="col-12">
+    <div class="ft-card">
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <span class="ft-badge ft-badge-orange"><i class="fas fa-person-dress"></i> Female</span>
+        <span class="ft-badge ft-badge-amber">Weight Gain</span>
       </div>
-      <div style="background:#ba68c8; padding:1rem; border-radius:15px;">
-        <h4>Cheese Sandwich with Egg</h4>
-        <p>Protein and fat-rich, perfect for a quick energy-dense snack.</p>
-      </div>
-      <div style="background:#ba68c8; padding:1rem; border-radius:15px;">
-        <h4>Brown Rice with Rajma</h4>
-        <p>Balanced carbs and plant protein—perfect for lunch or dinner.</p>
-      </div>
-      <div style="background:#ba68c8; padding:1rem; border-radius:15px;">
-        <h4>Homemade Granola Bars</h4>
-        <p>Quick bites loaded with dried fruits, seeds, and oats.</p>
+      <p class="text-muted small mb-3">Energy-dense, wholesome foods promoting gradual, healthy weight gain.</p>
+      <div class="row g-3">
+        <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Coconut Milk Kheer</h6><p class="small text-muted mb-0">Calorie-dense treat topped with mixed nuts.</p></div></div>
+        <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Cheese &amp; Egg Sandwich</h6><p class="small text-muted mb-0">Quick, protein-rich snack for busy days.</p></div></div>
+        <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Brown Rice with Rajma</h6><p class="small text-muted mb-0">Balanced complex carbs and plant protein.</p></div></div>
+        <div class="col-sm-6 col-lg-3"><div class="p-3 rounded-3 h-100" style="background:#f8fafc;border:1px solid #e2e8f0;"><h6 class="fw-bold">Homemade Granola Bars</h6><p class="small text-muted mb-0">Packed with dried fruits, seeds, and oats.</p></div></div>
       </div>
     </div>
-  </section>
+  </div>
 </div>
 {% endblock %}

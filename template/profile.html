@@ -4,237 +4,125 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Fitness Dashboard</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet"/>
+  <title>Profile — Fitness Tracker</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'css/theme.css' %}">
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    .profile-layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 24px;
+      align-items: start;
     }
-
-    body {
-      font-family: 'Poppins', sans-serif;
-      background: #f0f8ff; /* light blue background */
-      color: #333;
-    }
-
-    .navbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 20px 40px;
-      background: linear-gradient(to right, #4ac834, #43c64e); /* orange-yellow */
-      color: white;
+    .profile-side {
+      background: #fff;
+      border: 1px solid var(--ft-border);
+      border-radius: 22px;
+      padding: 28px 24px;
+      box-shadow: var(--ft-shadow-sm);
       position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: 0 3px 12px rgba(255, 136, 0, 0.3);
+      top: 94px;
     }
-
-    .navbar h1 {
-      font-weight: 700;
-      color: white;
-    }
-
-    .navbar span {
-      color: #00796b;
-    }
-
-    .navbar .date {
-      font-size: 14px;
-      color: white;
-    }
-
-    .container {
-      display: flex;
-      height: 100%;
-    }
-
-    .sidebar {
-      width: 25.5%;
-      background: linear-gradient(to bottom right, #9b7cb8,   #648bb3); /* lavender to light blue */
-      padding: 30px;
-      box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
-      color: #222;
-    }
-
-    .profile-image {
-      width: 100px;
-      height: 100px;
+    .profile-avatar {
+      width: 104px;
+      height: 104px;
       border-radius: 50%;
       object-fit: cover;
-      border: 3px solid #03a9f4; /* vibrant blue */
-      margin-bottom: 20px;
+      border: 4px solid #fff;
+      box-shadow: 0 0 0 3px var(--ft-primary), 0 12px 24px rgba(15, 23, 42, 0.14);
+      margin-bottom: 14px;
     }
-
-    .profile-table {
-      width: 100%;
-      font-size: 14px;
-    }
-
-    .profile-table td {
-      padding: 6px 0;
-    }
-
-    .profile-table td:first-child {
-      font-weight: bold;
-      color: #00796b;
-    }
-
-    .button-group {
+    .profile-kv {
       display: flex;
-      gap: 10px;
-      margin-top: 20px;
-      flex-wrap: wrap;
-    }
-
-    .edit-btn {
-      flex: 1;
-      padding: 10px 10px;
-      border: none;
-      border-radius: 8px;
-      color: white;
-      font-size: 14px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      text-align: center;
-    }
-
-    .edit-btn.pink {
-      background-color: #ff4081;
-    }
-    .edit-btn.pink:hover {
-      background-color: #e91e63;
-    }
-
-    .edit-btn.teal {
-      background-color: #009688;
-    }
-    .edit-btn.teal:hover {
-      background-color: #00796b;
-    }
-
-    .edit-btn.orange {
-      background-color: #ff9800;
-    }
-    .edit-btn.orange:hover {
-      background-color: #fb8c00;
-    }
-
-    .main {
-      width: 78%;
-      padding: 40px;
-      background: #ffffff;
-    }
-
-    .goal-section {
-      display: flex;
-      gap: 20px;
-      margin-bottom: 30px;
-    }
-
-    .card {
-      flex: 1;
-      padding: 20px;
-      border-radius: 15px;
-      color: white;
-      display: flex;
-      flex-direction: column;
       justify-content: space-between;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-    }
-
-    .card.blue {
-      background: linear-gradient(135deg, #00c6ff, #0072ff);
-    }
-
-    .card.red {
-      background: linear-gradient(135deg, #ff6a6a, #ff4757);
-    }
-
-    .card.green {
-      background: linear-gradient(135deg, #43e97b, #38f9d7);
-    }
-
-    .card h3 {
-      font-size: 16px;
-      margin-bottom: 5px;
-    }
-
-    .progress-ring {
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      background: rgba(255,255,255,0.2);
-      display: flex;
-      justify-content: center;
       align-items: center;
-      font-weight: bold;
+      padding: 9px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.89rem;
     }
-
-    .graph-section {
-      background: #fefefe;
-      padding: 20px;
-      border-radius: 15px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-    }
-
-    .graph-section h4 {
-      margin-bottom: 20px;
-      color: #00796b;
-    }
-
-    .placeholder-graph {
-      height: 200px;
-      background: linear-gradient(to right, #a1c4fd, #c2e9fb);
-      border-radius: 10px;
+    .profile-kv:last-of-type { border-bottom: none; }
+    .profile-kv span:first-child { color: var(--ft-text-muted); font-weight: 500; }
+    .profile-kv span:last-child { color: var(--ft-text); font-weight: 600; text-align: right; }
+    @media (max-width: 991px) {
+      .profile-layout { grid-template-columns: 1fr; }
+      .profile-side { position: static; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Navbar -->
-  <div class="navbar">
-    <h1>FITNESS <span>TRACKER</span></h1>
-    <div class="date">
-      {{ today|default:"Today, 21st April 2025" }}
+<nav class="navbar navbar-expand-lg navbar-dark ft-navbar sticky-top">
+  <div class="container-fluid px-lg-4">
+    <a class="ft-brand" href="{% url 'home' %}">
+      <span class="ft-brand-icon"><i class="fas fa-bolt"></i></span>
+      <span>Fitness<span class="accent">Tracker</span></span>
+    </a>
+    <div class="ms-auto d-flex align-items-center gap-2 flex-wrap">
+      <span class="text-light opacity-75 small d-none d-md-inline me-2">
+        <i class="far fa-calendar me-1"></i>{{ today|default:"Member Profile" }}
+      </span>
+      <a class="ft-nav-link" href="{% url 'home' %}">Dashboard</a>
+      <a class="ft-nav-link" href="{% url 'workouthome' %}">Workouts</a>
+      <a class="ft-nav-link" href="{% url 'nutrition_home' %}">Nutrition</a>
+      <a class="ft-nav-link" href="{% url 'pricing' %}">Plans</a>
+      <a class="ft-btn ft-btn-danger ft-btn-sm" href="{% url 'logout' %}">Logout</a>
     </div>
   </div>
+</nav>
 
-  <!-- Layout -->
-  <div class="container">
-
-    <!-- Sidebar -->
-    <div class="sidebar">
-      {% if userprofile.photo %}
-        <img src="{{ userprofile.photo.url }}" class="profile-image" alt="Profile Photo">
-      {% else %}
-        <img src="{% static 'images/default-user.png' %}" class="profile-image" alt="Default Photo">
-      {% endif %}
-      <table class="profile-table">
-        <tr><td>Name:</td><td>{{ userprofile.name }}</td></tr>
-        <tr><td>Gender:</td><td>{{ userprofile.gender }}</td></tr>
-        <tr><td>DOB:</td><td>{{ userprofile.date_of_birth|date:"d M Y" }}</td></tr>
-        <tr><td>Age:</td><td>{{ userprofile.age }}</td></tr>
-        <tr><td>Height:</td><td>{{ userprofile.height }} cm</td></tr>
-        <tr><td>Weight:</td><td>{{ userprofile.weight }} kg</td></tr>
-        <tr><td>Fitness Level:</td><td>{{ userprofile.fitness_level }}</td></tr>
-        <tr><td>Email:</td><td>{{ userprofile.email }}</td></tr>
-        <tr><td>Joined:</td><td>{{ userprofile.date_joined|date:"F j, Y" }}</td></tr>
-      </table>
-
-      <div class="button-group">
-        <a href="{% url 'update_profile' %}"><button class="edit-btn pink">Edit Profile</button></a>
-        <a href="{% url 'home' %}"><button class="edit-btn orange">Back</button></a>
+<div class="container-fluid px-lg-4 py-4" style="max-width:1400px;">
+  <div class="profile-layout">
+    <aside class="profile-side">
+      <div class="text-center mb-3">
+        {% if userprofile.photo %}
+          <img src="{{ userprofile.photo.url }}" class="profile-avatar" alt="Profile Photo">
+        {% else %}
+          <img src="{% static 'images/default-user.png' %}" class="profile-avatar" alt="Default Photo">
+        {% endif %}
+        <h4 class="fw-bold mb-1">{{ userprofile.name }}</h4>
+        <p class="text-muted small mb-2">{{ userprofile.email }}</p>
+        <span class="ft-badge ft-badge-orange">
+          <i class="fas fa-crown"></i>
+          {% if subscription and subscription.is_paid_active %}
+            {{ subscription.plan.name }} ({{ subscription.days_remaining }}d left)
+          {% elif subscription and subscription.status == 'active' %}
+            {{ subscription.plan.name }} Plan
+          {% else %}
+            Free Plan
+          {% endif %}
+        </span>
       </div>
-    </div>
 
-    <!-- Dynamic content block -->
-    {% block content %}
-    {% endblock %}
+      <div class="my-3">
+        <div class="profile-kv"><span>Gender</span><span>{{ userprofile.gender }}</span></div>
+        <div class="profile-kv"><span>DOB</span><span>{{ userprofile.date_of_birth|date:"d M Y" }}</span></div>
+        <div class="profile-kv"><span>Age</span><span>{{ userprofile.age }} yrs</span></div>
+        <div class="profile-kv"><span>Height</span><span>{{ userprofile.height }} cm</span></div>
+        <div class="profile-kv"><span>Weight</span><span>{{ userprofile.weight }} kg</span></div>
+        <div class="profile-kv"><span>Level</span><span>{{ userprofile.fitness_level }}</span></div>
+        <div class="profile-kv"><span>Joined</span><span>{{ userprofile.date_joined|date:"M j, Y" }}</span></div>
+      </div>
 
+      <div class="d-grid gap-2 mt-3">
+        <a href="{% url 'update_profile' %}" class="ft-btn ft-btn-primary w-100">
+          <i class="fas fa-pen"></i> Edit Profile
+        </a>
+        <a href="{% url 'payment_history' %}" class="ft-btn ft-btn-emerald w-100">
+          <i class="fas fa-credit-card"></i> My Plan &amp; Billing
+        </a>
+        <a href="{% url 'profile' %}" class="ft-btn ft-btn-outline w-100">
+          <i class="fas fa-heart-pulse"></i> Body Report
+        </a>
+      </div>
+    </aside>
+
+    <main style="min-width:0;">
+      {% block content %}{% endblock %}
+    </main>
   </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

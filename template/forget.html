@@ -1,138 +1,38 @@
 {% extends 'index.html' %}
 {% load static %}
+{% block title %}Forgot Password — Fitness Tracker{% endblock %}
+
 {% block content %}
+<div class="ft-auth-bg">
+    <div class="ft-auth-card">
+        <div class="text-center mb-4">
+            <div class="ft-brand-icon mx-auto mb-3" style="width:48px;height:48px;font-size:1.25rem;background:linear-gradient(135deg,#10b981,#059669);box-shadow:0 6px 16px rgba(16,185,129,0.28);">
+                <i class="fas fa-key"></i>
+            </div>
+            <h2 class="fw-bold mb-1" style="letter-spacing:-0.03em;">Forgot Password</h2>
+            <p class="text-muted small mb-0">We'll send your password to your registered email address</p>
+        </div>
 
-<style>
-    body {
-        margin: 0;
-        padding: 0;
-        font-family: 'Poppins', sans-serif;
-        background-color: #e8f5e9; /* Light green background */
-    }
+        {% if messages %}
+            {% for msg in messages %}
+                <div class="ft-alert ft-alert-{{ msg.tags|default:'info' }}">{{ msg }}</div>
+            {% endfor %}
+        {% endif %}
 
-    .about_container {
-        min-height: 100vh;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        padding: 20px;
-    }
-
-    .login-container {
-        background: #ffffff;
-        border-radius: 16px;
-        padding: 40px 30px;
-        max-width: 420px;
-        width: 100%;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-        animation: slideFade 0.5s ease-in-out;
-    }
-
-    @keyframes slideFade {
-        from { opacity: 0; transform: translateY(20px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-
-    .login-container h2 {
-        color: #2e7d32; /* Darker green */
-        text-align: center;
-        margin-bottom: 25px;
-        font-size: 28px;
-        font-weight: 600;
-    }
-
-    .login-container label {
-        color: #1b5e20; /* Label text */
-        font-weight: 500;
-        margin-bottom: 6px;
-        display: block;
-    }
-
-    .login-container input {
-        width: 100%;
-        padding: 12px 15px;
-        margin-bottom: 20px;
-        border-radius: 10px;
-        border: 1px solid #a5d6a7;
-        background: #f1f8e9;
-        font-size: 15px;
-        color: #1b1b1b;
-        transition: border 0.3s ease;
-    }
-
-    .login-container input:focus {
-        border-color: #66bb6a;
-        outline: none;
-        background-color: #ffffff;
-    }
-
-    .login-container button {
-        width: 100%;
-        padding: 12px;
-        background-color: #43a047;
-        color: #ffffff;
-        font-weight: 600;
-        font-size: 16px;
-        border: none;
-        border-radius: 10px;
-        cursor: pointer;
-        transition: background 0.3s ease;
-    }
-
-    .login-container button:hover {
-        background-color: #2e7d32;
-    }
-
-    .login-container p {
-        color: #388e3c;
-        font-size: 14px;
-        text-align: center;
-        margin-top: 15px;
-    }
-
-    .login-container a {
-        color: #2e7d32;
-        text-decoration: none;
-        font-weight: 500;
-    }
-
-    .login-container a:hover {
-        text-decoration: underline;
-    }
-
-    .error-msg {
-        text-align: center;
-        color: #c62828;
-        font-weight: bold;
-        margin-bottom: 10px;
-    }
-
-    .success-msg {
-        text-align: center;
-        color: #2e7d32;
-        font-weight: bold;
-        margin-bottom: 10px;
-    }
-</style>
-
-<div class="about_container">
-    <div class="login-container">
-        <h2>Forgot Password</h2>
         <form method="POST">
             {% csrf_token %}
-            {% if messages %}
-                {% for msg in messages %}
-                    <p class="error-msg">{{ msg }}</p>
-                {% endfor %}
-            {% endif %}
-            <div>
-                <label for="email">Enter your registered Email</label>
-                <input type="email" id="email" name="email" placeholder="Email Address" required>
+            <div class="mb-4">
+                <label class="ft-label" for="email">Registered Email</label>
+                <input class="ft-input" type="email" id="email" name="email" placeholder="you@example.com" required>
             </div>
-            <button type="submit">Send Password to Email</button>
-            <p><a href="{% url 'login' %}">Back to Login</a></p>
+            <button type="submit" class="ft-btn ft-btn-emerald w-100 py-3">
+                <i class="fas fa-paper-plane"></i> Send Password to Email
+            </button>
         </form>
+
+        <p class="text-center text-muted small mt-4 mb-0">
+            <a href="{% url 'login' %}" class="fw-semibold text-decoration-none" style="color:var(--ft-primary);"><i class="fas fa-arrow-left me-1"></i>Back to Login</a>
+        </p>
     </div>
 </div>
-
 {% endblock %}

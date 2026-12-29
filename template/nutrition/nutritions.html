@@ -1,151 +1,94 @@
 {% extends 'nutrition/nutrition_base.html' %}
 {% load static %}
-
 {% block content %}
-<style>
-  /* Main container */
-  .main-container {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;  /* Full viewport height */
-    background: url('{% static "images/nutritions/img4.jpg" %}') no-repeat center center/cover;
-    background-size: cover;
-    padding: 40px;
-    /* border-radius: 15px; */
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
-    flex-direction: column; /* Ensure content is stacked vertically */
-    text-align: center;
-  }
+<div class="ft-page-header">
+  <div>
+    <h1 class="ft-page-title">Food Plans</h1>
+    <p class="ft-page-subtitle">Browse curated meals tailored to your calorie and macronutrient goals.</p>
+  </div>
+  <a href="{% url 'add_nutrition' %}" class="ft-btn ft-btn-emerald ft-btn-sm">
+    <i class="fas fa-plus"></i> Log Meal
+  </a>
+</div>
 
-  /* Content inside the main container */
-  .main-content {
-    /* background: rgba(0, 0, 0, 0.5); Semi-transparent overlay */
-    padding: 40px;
-    color: #fff;
-    border-radius: 15px;
-    max-width: 90%; /* Limit the width for better layout */
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
-  }
-
-  .main-content h2 {
-    font-size: 2.5rem;
-    color: #ffcc00;
-    margin-bottom: 1rem;
-    font-weight: bold;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
-  }
-
-  .main-content p {
-    font-size: 1.2rem;
-    margin-bottom: 2rem;
-    color: #f0f0f0;
-    line-height: 1.8;
-    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.4);
-  }
-
-  /* Explore card container */
-  .explore-cards {
-    display: flex;
-    justify-content: center;
-    gap: 40px;
-    flex-wrap: wrap;
-  }
-
-  /* Individual explore card */
-  .explore-card {
-    background: rgba(255, 255, 255, 0.956); /* Semi-transparent background */
-    border-radius: 20px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    margin-bottom: 20px;
-    max-width: 320px;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 10px;
-  }
-
-  .explore-card img {
-    width: 100%;
-    height: 200px;
-    border-radius: 50%;
-    object-fit: cover;
-    border-bottom: 4px solid #ffcc00;
-  }
-
-  .explore-card-content {
-    padding: 20px;
-    text-align: center;
-  }
-
-  .explore-card h2 {
-    font-size: 2rem;
-    color: #333;
-    margin-bottom: 15px;
-    font-weight: bold;
-  }
-
-  .explore-card p {
-    font-size: 1rem;
-    color: #555;
-    margin-bottom: 20px;
-    line-height: 1.5;
-  }
-
-  .explore-card a {
-    display: inline-block;
-    text-decoration: none;
-    background-color: #ffcc00;
-    color: #333;
-    padding: 12px 24px;
-    font-weight: bold;
-    border-radius: 30px;
-    transition: background-color 0.3s ease;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
-  }
-
-  .explore-card a:hover {
-    background-color: #e6b800;
-    transform: translateY(-5px);
-  }
-
-  @media (max-width: 768px) {
-    .main-content {
-      max-width: 100%;
-    }
-
-    .explore-cards {
-      flex-direction: column; /* Stack cards vertically on smaller screens */
-      align-items: center;
-    }
-  }
-</style>
-
-<div class="main-container">
-  <div class="main-content">
-    <!-- Explore Cards -->
-    <div class="explore-cards">
-      <div class="explore-card">
-        <img src="{% static 'images/uday.jpg' %}" alt="Weight Loss Plan">
-        <div class="explore-card-content">
-          <h2>🥗 Weight Loss Plan</h2>
-          <p>Discover nutrient-packed, low-calorie meals to help you shed those extra pounds and stay healthy.</p>
-          <a href="{% url 'food_weight_loss' %}">Explore Now →</a>
-        </div>
+<!-- Equal-Height Full-Bleed Editorial Category Cards -->
+<div class="row g-4 mb-5">
+  <div class="col-md-6">
+    <a href="{% url 'food_weight_loss' %}" class="ft-hero-cat-card">
+      <img src="{% static 'images/nutritions/img4.jpg' %}" alt="Weight Loss Plan" style="object-position:center;">
+      <div class="ft-hero-cat-content">
+        <span class="ft-hero-cat-meta" style="background:rgba(16,185,129,0.88);color:#fff;">
+          <i class="fas fa-leaf"></i> Calorie Deficit &bull; {{ loss_count }} Foods
+        </span>
+        <h2 class="fw-bold mb-1" style="letter-spacing:-0.02em;">Weight Loss Plan</h2>
+        <p class="small text-light opacity-75 mb-3" style="max-width:420px;">
+          Nutrient-packed, lower-calorie meals to stay full, preserve muscle, and shed fat sustainably.
+        </p>
+        <span class="ft-btn ft-btn-emerald ft-btn-sm">
+          Explore Foods <i class="fas fa-arrow-right"></i>
+        </span>
       </div>
+    </a>
+  </div>
 
-      <div class="explore-card">
-        <img src="{% static 'images/uday.jpg' %}" alt="Weight Gain Plan">
-        <div class="explore-card-content">
-          <h2>🍗 Weight Gain Plan</h2>
-          <p>Explore high-protein, nutrient-dense meals to help you gain healthy weight and build muscle.</p>
-          <a href="{% url 'food_weight_gain' %}">Explore Now →</a>
-        </div>
+  <div class="col-md-6">
+    <a href="{% url 'food_weight_gain' %}" class="ft-hero-cat-card">
+      <img src="{% static 'images/nutritions/img2.jpg' %}" alt="Weight Gain Plan" style="object-position:center;">
+      <div class="ft-hero-cat-content">
+        <span class="ft-hero-cat-meta" style="background:rgba(249,115,22,0.88);color:#fff;">
+          <i class="fas fa-bolt"></i> Calorie Surplus &bull; {{ gain_count }} Foods
+        </span>
+        <h2 class="fw-bold mb-1" style="letter-spacing:-0.02em;">Weight Gain Plan</h2>
+        <p class="small text-light opacity-75 mb-3" style="max-width:420px;">
+          High-protein, nutrient-dense meals designed to fuel strength training and healthy muscle growth.
+        </p>
+        <span class="ft-btn ft-btn-primary ft-btn-sm">
+          Explore Foods <i class="fas fa-arrow-right"></i>
+        </span>
       </div>
-    </div>
+    </a>
   </div>
 </div>
 
+<!-- Featured Foods Preview -->
+{% if featured_foods %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h4 class="fw-bold mb-0">Featured Foods</h4>
+    <div class="small text-muted">Top picks from the nutrition database</div>
+  </div>
+  <a href="{% url 'add_nutrition' %}" class="small fw-semibold text-decoration-none text-success">
+    Log a meal →
+  </a>
+</div>
+
+<div class="ft-media-grid">
+  {% for f in featured_foods %}
+    <div class="ft-media-card">
+      {% if f.image %}
+        <img src="{{ f.image.url }}" alt="{{ f.name }}">
+      {% else %}
+        <img src="{% static 'images/nutritions/img4.jpg' %}" alt="{{ f.name }}">
+      {% endif %}
+      <div class="ft-media-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="ft-badge {% if f.goal_type == 'Weight Loss' %}ft-badge-emerald{% else %}ft-badge-orange{% endif %}">
+            {{ f.goal_type }}
+          </span>
+          <span class="small fw-semibold text-muted">{{ f.calories_per_serving|floatformat:0 }} kcal</span>
+        </div>
+        <h5 class="fw-bold mb-2">{{ f.name }}</h5>
+        <div class="d-flex flex-wrap gap-1 mb-3">
+          <span class="ft-badge ft-badge-indigo">P: {{ f.protein }}g</span>
+          <span class="ft-badge ft-badge-amber">C: {{ f.carbs }}g</span>
+          <span class="ft-badge ft-badge-orange">F: {{ f.fats }}g</span>
+        </div>
+        <a href="{% url 'add_nutrition' %}" class="ft-btn ft-btn-outline ft-btn-sm w-100 mt-auto">
+          <i class="fas fa-plus"></i> Log This Food
+        </a>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
 {% endblock %}

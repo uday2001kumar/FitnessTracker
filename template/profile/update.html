@@ -2,163 +2,68 @@
 {% load static %}
 
 {% block content %}
-<div class="form-container">
-  <form action="{% url 'update_profile' %}" method="POST" enctype="multipart/form-data" class="form-card">
+<div class="ft-page-header">
+  <div>
+    <h1 class="ft-page-title">Edit Profile</h1>
+    <p class="ft-page-subtitle">Keep your physical details up to date for accurate calorie &amp; BMI calculations.</p>
+  </div>
+</div>
+
+<div class="ft-card">
+  <form action="{% url 'update_profile' %}" method="POST" enctype="multipart/form-data">
     {% csrf_token %}
-
-    <div class="form-grid">
-      <div class="form-group">
-        <label>Full Name</label>
-        <input type="text" name="name" value="{{ userprofile.name }}" required>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="ft-label">Full Name</label>
+        <input class="ft-input" type="text" name="name" value="{{ userprofile.name }}" required>
       </div>
-
-
-      <div class="form-group">
-        <label>Age</label>
-        <input type="number" name="age" value="{{ userprofile.age }}" required>
+      <div class="col-md-6">
+        <label class="ft-label">Email Address</label>
+        <input class="ft-input" type="email" name="email" value="{{ userprofile.email }}" readonly>
       </div>
-
-      <div class="form-group">
-        <label>Gender</label>
-        <div class="gender-options">
-          {% for value, label in userprofile.GENDER_CHOICES %}
-            <label><input type="radio" name="gender" value="{{ value }}" {% if userprofile.gender == value %}checked{% endif %}> {{ label }}</label>
-          {% endfor %}
-        </div>
+      <div class="col-md-4">
+        <label class="ft-label">Age</label>
+        <input class="ft-input" type="number" name="age" value="{{ userprofile.age }}" required>
       </div>
-
-      <div class="form-group">
-        <label>Date of Birth</label>
-        <input type="date" name="dob" value="{{ userprofile.date_of_birth|date:'Y-m-d' }}" required>
+      <div class="col-md-4">
+        <label class="ft-label">Date of Birth</label>
+        <input class="ft-input" type="date" name="dob" value="{{ userprofile.date_of_birth|date:'Y-m-d' }}" required>
       </div>
-
-      <div class="form-group">
-        <label>Height (cm)</label>
-        <input type="number" name="height" value="{{ userprofile.height }}" required>
-      </div>
-
-      <div class="form-group">
-        <label>Weight (kg)</label>
-        <input type="number" name="weight" value="{{ userprofile.weight }}" required>
-      </div>
-
-      <div class="form-group">
-        <label>Fitness Level</label>
-        <select name="fitness_level">
+      <div class="col-md-4">
+        <label class="ft-label">Fitness Level</label>
+        <select class="ft-select" name="fitness_level">
           <option value="Beginner" {% if userprofile.fitness_level == "Beginner" %}selected{% endif %}>Beginner</option>
           <option value="Intermediate" {% if userprofile.fitness_level == "Intermediate" %}selected{% endif %}>Intermediate</option>
           <option value="Advanced" {% if userprofile.fitness_level == "Advanced" %}selected{% endif %}>Advanced</option>
         </select>
       </div>
-
-      <div class="form-group">
-        <label>Email</label>
-        <input type="email" name="email" value="{{ userprofile.email }}" readonly>
+      <div class="col-md-4">
+        <label class="ft-label">Height (cm)</label>
+        <input class="ft-input" type="number" step="0.1" name="height" value="{{ userprofile.height }}" required>
+      </div>
+      <div class="col-md-4">
+        <label class="ft-label">Weight (kg)</label>
+        <input class="ft-input" type="number" step="0.1" name="weight" value="{{ userprofile.weight }}" required>
+      </div>
+      <div class="col-md-4">
+        <label class="ft-label">Gender</label>
+        <div class="d-flex flex-wrap gap-3 pt-2">
+          {% for value, label in userprofile.GENDER_CHOICES %}
+            <label class="d-flex align-items-center gap-2 small fw-semibold text-dark" style="cursor:pointer;">
+              <input type="radio" name="gender" value="{{ value }}" {% if userprofile.gender == value %}checked{% endif %}>
+              {{ label }}
+            </label>
+          {% endfor %}
+        </div>
       </div>
     </div>
 
-    <button type="submit" class="submit-btn">Save Changes</button>
+    <div class="d-flex gap-2 justify-content-end mt-4 pt-2 border-top">
+      <a href="{% url 'profile' %}" class="ft-btn ft-btn-outline">Cancel</a>
+      <button type="submit" class="ft-btn ft-btn-primary px-4">
+        <i class="fas fa-check"></i> Save Changes
+      </button>
+    </div>
   </form>
 </div>
-
-<style>
-  .page-title {
-    text-align: center;
-    color: #ffcc00;
-    font-size: 2.5rem;
-    margin-bottom: 30px;
-  }
-
-  .form-container {
-    display: flex;
-    justify-content: center;
-    padding: 30px 20px;
-  }
-
-  .form-card {
-    background-color: white;
-    border-radius: 20px;
-    padding: 40px;
-    height: auto;
-    margin-left:200px;
-    box-shadow: 0 0 20px rgba(255, 204, 0, 0.3);
-
-  }
-
-  .form-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-  }
-
-  .form-group {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .form-group label {
-    margin-bottom: 8px;
-    font-weight: 600;
-    color: black;
-  }
-
-  .form-group input,
-  .form-group select {
-    padding: 10px 14px;
-    border-radius: 10px;
-    border: none;
-    background-color: rgba(255, 255, 255, 0.1);
-    color: #000;
-    font-size: 1rem;
-    border: 1px solid;
-  }
-
-  .form-group input:focus,
-  .form-group select:focus {
-    outline: none;
-    box-shadow: 0 0 10px rgba(255, 204, 0, 0.6);
-  }
-
-  .gender-options {
-    display: flex;
-    gap: 15px;
-    color: #ddd;
-  }
-
-  .submit-btn {
-    margin-top: 30px;
-    display: block;
-    margin-left: auto;
-    margin-right: auto;
-    padding: 12px 40px;
-    border: none;
-    background: linear-gradient(135deg, #ffcc00, #ff8800);
-    color: #000;
-    font-weight: bold;
-    font-size: 1.1rem;
-    border-radius: 30px;
-    cursor: pointer;
-    transition: 0.3s ease;
-  }
-
-  .submit-btn:hover {
-    background: linear-gradient(135deg, #ff8800, #ffcc00);
-    color: #fff;
-    box-shadow: 0 0 20px rgba(255, 204, 0, 0.5);
-  }
-
-  @media (max-width: 768px) {
-    .form-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .form-card {
-      padding: 25px;
-    }
-
-    .page-title {
-      font-size: 2rem;
-    }
-  }
-</style>
 {% endblock %}

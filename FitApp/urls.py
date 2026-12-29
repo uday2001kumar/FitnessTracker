@@ -1,5 +1,6 @@
 from django.urls import path
 from .views import *
+from . import payment_views
 urlpatterns=[
     path('',index,name='index'),
     path('signup',signup,name='signup'),
@@ -23,7 +24,7 @@ urlpatterns=[
     path('view_past_workouts',view_past_workouts,name='view_past_workouts'),
     path('weight_loss',weight_loss,name='weight_loss'),
     path('weight_gain',weight_gain,name='weight_gain'),
-    path('delete_workout/<int:pk>/',delete_workout, name='delete_workout'),
+    path('delete_workout/<str:pk>/',delete_workout, name='delete_workout'),
     path('show_weekly_chart',show_weekly_chart,name='show_weekly_chart'),
     path('suggession',suggession,name='suggession'),
     path('generate_monthly_report',generate_monthly_report,name='generate_monthly_report'),
@@ -59,4 +60,16 @@ urlpatterns=[
     path('Admin_Delete_Nutrition_List',Admin_Delete_Nutrition_List,name='Admin_Delete_Nutrition_List'),
     path('Admin_Delete_Nutrition<int:pk>',Admin_Delete_Nutrition,name='Admin_Delete_Nutrition'),
     path('admin_view_user<int:pk>',admin_view_user,name='admin_view_user'),
+
+    # Payments & Subscriptions (Razorpay)
+    path('pricing/', payment_views.pricing, name='pricing'),
+    path('payments/checkout/<str:plan_code>/<str:billing_cycle>/', payment_views.payment_checkout, name='payment_checkout'),
+    path('payments/verify/', payment_views.payment_verify, name='payment_verify'),
+    path('payments/failed/', payment_views.payment_failed, name='payment_failed'),
+    path('payments/success/<int:payment_id>/', payment_views.payment_success, name='payment_success'),
+    path('payments/history/', payment_views.payment_history, name='payment_history'),
+    path('payments/cancel-subscription/', payment_views.cancel_subscription, name='cancel_subscription'),
+    path('payments/webhook/', payment_views.razorpay_webhook, name='razorpay_webhook'),
+    path('api/live-stats/', payment_views.live_stats, name='live_stats'),
+    path('admin_payments', payment_views.admin_payments, name='admin_payments'),
 ]

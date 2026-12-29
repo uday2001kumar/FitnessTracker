@@ -1,137 +1,43 @@
 {% extends 'admin/admin_base.html' %}
 {% load static %}
-
 {% block content %}
-<div class="container mt-4">
-    <h2 class="text-center fw-bold mb-4" style="color: #dc1926;text-align: center;">🏋️ All Workout Routines</h2>
-
-    {% if messages %}
-        {% for message in messages %}
-            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-                {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        {% endfor %}
-    {% endif %}
-
-    {% if workouts %}
-    <div class="workout-grid">
-        {% for workout in workouts %}
-        <div class="workout-card {% if workout.category == 'loss' %}loss{% else %}gain{% endif %}">
-            <div class="workout-image">
-                {% if workout.image %}
-                    <img src="{{ workout.image.url }}" alt="{{ workout.workout_name }}">
-                    <p class="image-caption">📸 {{ workout.workout_name }} Image</p>
-                {% else %}
-                    <img src="{% static 'images/default_workout.png' %}" alt="Default Workout">
-                    <p class="image-caption">📸 Default Workout Image</p>
-                {% endif %}
-            </div>
-            <div class="workout-info">
-                <h4>{{ workout.workout_name }}</h4>
-                <p><strong>MET Value:</strong> {{ workout.met_value }}</p>
-                <p><strong>Description:</strong> {{ workout.description }}</p>
-                <p><strong>Category:</strong> Weight {{ workout.get_category_display }}</p>
-            </div>
-        </div>
-        {% endfor %}
+<div class="ft-page-header">
+    <div>
+        <h1 class="ft-page-title">Workout Catalog</h1>
+        <p class="ft-page-subtitle">All workout routines available to Fitness Tracker members.</p>
     </div>
-    {% else %}
-        <p class="text-center text-muted">No workouts available at the moment.</p>
-    {% endif %}
+    <a href="{% url 'Admin_add_workout' %}" class="ft-btn ft-btn-primary ft-btn-sm"><i class="fas fa-plus"></i> Add Workout</a>
 </div>
 
-<style>
-/* New Background Color */
-body {
-    background: #e6fff2; /* Gradient background */
-    color: #f0f0f0; /* Light text color for contrast */
-    font-family: 'Segoe UI', sans-serif;
-}
+{% if messages %}
+    {% for message in messages %}
+        <div class="ft-alert ft-alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+    {% endfor %}
+{% endif %}
 
-/* Title Styling */
-h2 {
-    letter-spacing: 1px;
-    color: #ffcc00; /* Bright yellow for title */
-}
-
-/* Workout Grid Layout */
-.workout-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 24px;
-}
-
-/* Card Styling */
-.workout-card {
-    display: flex;
-    flex-direction: column;
-    border-radius: 16px;
-    padding: 16px;
-    background: linear-gradient(145deg, #f0f0f0, #d1d7e0); /* Soft background color */
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    border-left: 6px solid transparent;
-}
-
-.workout-card:hover {
-    transform: scale(1.02);
-    box-shadow: 0 0 20px rgba(0, 224, 255, 0.6);
-}
-
-/* Card category color */
-.workout-card.loss {
-    border-left: 6px solid #ff1f8f; /* Red for weight loss */
-}
-
-.workout-card.gain {
-    border-left: 6px solid #00ff88; /* Green for weight gain */
-}
-
-/* Image Section */
-.workout-image {
-    text-align: center;
-}
-
-.workout-image img {
-    width: 100%;
-    height: 180px;
-    object-fit: cover;
-    border-radius: 12px;
-    border: 2px solid #ffcc00; /* Bright yellow border for image */
-    transition: 0.3s ease;
-}
-
-.image-caption {
-    font-size: 0.9rem;
-    color: #aaa;
-    margin-top: 6px;
-}
-
-/* Workout Info Section */
-.workout-info {
-    color: #333;
-    text-align: left;
-}
-
-.workout-info h4 {
-    color: #1e3a8a; /* Dark blue text for workout names */
-    font-size: 1.4rem;
-    margin-bottom: -10px;
-    margin-top: -15px;
-}
-
-.workout-info p {
-    font-size: 1rem;
-}
-
-/* Alert Style */
-.alert {
-    font-weight: 500;
-    background-color: #fff3cd;
-    border: 1px solid #ffeeba;
-    color: #856404;
-}
-
-</style>
+{% if workouts %}
+    <div class="ft-media-grid">
+        {% for workout in workouts %}
+            <div class="ft-media-card">
+                {% if workout.image %}
+                    <img src="{{ workout.image.url }}" alt="{{ workout.workout_name }}">
+                {% else %}
+                    <img src="{% static 'images/default_workout.png' %}" alt="Default Workout">
+                {% endif %}
+                <div class="ft-media-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="ft-badge {% if workout.category == 'loss' %}ft-badge-red{% else %}ft-badge-emerald{% endif %}">
+                            Weight {{ workout.get_category_display }}
+                        </span>
+                        <span class="small fw-semibold text-muted">MET: {{ workout.met_value }}</span>
+                    </div>
+                    <h5 class="fw-bold mb-2">{{ workout.workout_name }}</h5>
+                    <p class="text-muted small mb-0">{{ workout.description }}</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="ft-card text-center text-muted py-5">No workouts available at the moment.</div>
+{% endif %}
 {% endblock %}

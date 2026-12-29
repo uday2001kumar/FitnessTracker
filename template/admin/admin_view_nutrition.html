@@ -1,188 +1,46 @@
 {% extends 'admin/admin_base.html' %}
 {% load static %}
-
 {% block content %}
-<div class="container py-4">
-    <h2 style="text-align: center;color: red;">Nutrition Items</h2>
-
-    {% if messages %}
-        {% for message in messages %}
-            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
-        {% endfor %}
-    {% endif %}
-
-    <div class="nutrition-grid">
-        {% for item in nutrition %}
-        <div class="card">
-            <div class="card-image">
-                {% if item.image %}
-                    <img src="{{ item.image.url }}" alt="{{ item.name }}">
-                {% else %}
-                    <div class="no-img">No Image</div>
-                {% endif %}
-            </div>
-            <div class="card-body">
-                <h4>{{ item.name }}</h4>
-
-                <p class="category 
-                    {% if item.goal_type == 'Weight Loss' %}weight_loss
-                    {% elif item.goal_type == 'Weight Gain' %}weight_gain
-                    {% else %}general_fitness{% endif %}">
-                    {{ item.goal_type }}
-                </p>
-
-                <p><strong>Type:</strong> {{ item.nutrition_type }}</p>
-                <p><strong>Calories:</strong> {{ item.calories_per_serving }} kcal/serving</p>
-                <p><strong>Protein:</strong> {{ item.protein }} g</p>
-                <p><strong>Carbs:</strong> {{ item.carbs }} g</p>
-                <p><strong>Fats:</strong> {{ item.fats }} g</p>
-                <p class="desc"><strong>Description:</strong> {{ item.description }}</p>
-            </div>
-        </div>
-        {% empty %}
-        <p class="text-muted">No nutrition items available.</p>
-        {% endfor %}
+<div class="ft-page-header">
+    <div>
+        <h1 class="ft-page-title">Nutrition Catalog</h1>
+        <p class="ft-page-subtitle">All food items and macronutrient profiles in the database.</p>
     </div>
+    <a href="{% url 'admin_add_nutrition' %}" class="ft-btn ft-btn-emerald ft-btn-sm"><i class="fas fa-plus"></i> Add Item</a>
 </div>
 
-<style>
-/* Page Background */
-body {
-    background:#ffe5b4; /* Cyan background gradient */
-    font-family: 'Segoe UI', sans-serif;
-    color: #fff;
-}
+{% if messages %}
+    {% for message in messages %}
+        <div class="ft-alert ft-alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+    {% endfor %}
+{% endif %}
 
-/* Nutrition Grid Layout */
-.nutrition-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 25px;
-    justify-content: center;
-}
-
-/* Card Styling */
-.card {
-    width: 320px; /* Increased width */
-    background: #ffffff;
-    border-radius: 16px;
-    overflow: hidden;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.15); /* Light shadow effect */
-    transition: transform 0.25s ease;
-    display: flex;
-    color: #555;
-    flex-direction: column;
-    background-color: #f4f4f9;  /* Light background for the card */
-}
-
-/* Card Hover Effect */
-.card:hover {
-    transform: translateY(-6px);
-}
-
-/* Image Styling - Larger Circle */
-.card-image {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-top: 16px;
-    margin-bottom: 16px;
-}
-
-.card-image img {
-    width: 150px; /* Increased image size */
-    height: 150px; /* Increased image size */
-    object-fit: cover;
-    border-radius: 50%;  /* Make image circular */
-    border: 4px solid #00bcd4;  /* Cyan border around image */
-}
-
-/* No Image Placeholder */
-.no-img {
-    background: #e0e0e0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    color: #777;
-    font-size: 16px;
-    font-weight: 500;
-    width: 150px;
-    height: 150px;
-    border-radius: 50%;  /* Circular placeholder */
-}
-
-/* Card Body Styling */
-.card-body {
-    padding: 18px 16px;
-    text-align: center;
-    flex-grow: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-}
-
-/* Title and Text Styling */
-.card-body h4 {
-    font-size: 22px; /* Larger title */
-    font-weight: bold;
-    margin-bottom: 10px;
-    color: #00796b; /* Darker color for title */
-}
-
-.card-body p {
-    margin: 4px 0;
-    font-size: 14px;
-    color: #333; /* Slightly darker text color */
-}
-
-/* Description Styling */
-.desc {
-    font-size: 13px;
-    color: #555;
-    margin-top: 10px;
-    text-align: justify;
-}
-
-/* Category Badge Styling */
-.category {
-    display: inline-block;
-    padding: 5px 12px;
-    border-radius: 30px;
-    font-size: 12px;
-    font-weight: 500;
-    margin-bottom: 8px;
-    color: #fff;
-}
-
-.weight_loss {
-    color: black;
-}
-
-.weight_gain {
-     /* Orange for weight gain */
-    color: black;
-}
-
-.general_fitness {
-    background-color: #1e88e5; /* Blue for general fitness */
-}
-
-/* Delete Button Styling */
-.btn-delete {
-    margin-top: 12px;
-    background-color: transparent;
-    border: 1px solid #e53935;
-    color: #e53935;
-    padding: 6px 12px;
-    font-size: 14px;
-    border-radius: 8px;
-    transition: all 0.3s ease;
-}
-
-.btn-delete:hover {
-    background-color: #e53935;
-    color: #fff;
-    cursor: pointer;
-}
-</style>
+<div class="ft-media-grid">
+    {% for item in nutrition %}
+        <div class="ft-media-card">
+            {% if item.image %}
+                <img src="{{ item.image.url }}" alt="{{ item.name }}">
+            {% else %}
+                <div class="d-flex align-items-center justify-content-center bg-light text-muted" style="height:190px;">No Image</div>
+            {% endif %}
+            <div class="ft-media-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="ft-badge {% if item.goal_type == 'Weight Loss' %}ft-badge-emerald{% else %}ft-badge-orange{% endif %}">
+                        {{ item.goal_type }}
+                    </span>
+                    <span class="small fw-semibold text-muted">{{ item.calories_per_serving }} kcal</span>
+                </div>
+                <h5 class="fw-bold mb-2">{{ item.name }}</h5>
+                <div class="d-flex flex-wrap gap-1 mb-2">
+                    <span class="ft-badge ft-badge-indigo">P: {{ item.protein }}g</span>
+                    <span class="ft-badge ft-badge-amber">C: {{ item.carbs }}g</span>
+                    <span class="ft-badge ft-badge-orange">F: {{ item.fats }}g</span>
+                </div>
+                <p class="text-muted small mb-0">{{ item.description }}</p>
+            </div>
+        </div>
+    {% empty %}
+        <div class="ft-card text-center text-muted py-5" style="grid-column:1/-1;">No nutrition items available.</div>
+    {% endfor %}
+</div>
 {% endblock %}

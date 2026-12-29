@@ -1,156 +1,277 @@
 {% extends 'workout/base_work.html' %}
 {% load static %}
 {% block content %}
+<style>
+    .type-pill-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+    .type-pill {
+        border: 2px solid var(--ft-border);
+        background: #f8fafc;
+        border-radius: 14px;
+        padding: 14px 16px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transition: all 0.16s ease;
+        text-align: left;
+    }
+    .type-pill:hover { border-color: #cbd5e1; background: #fff; }
+    .type-pill.active-loss { border-color: #ef4444; background: #fef2f2; }
+    .type-pill.active-gain { border-color: #10b981; background: #ecfdf5; }
+    .type-pill-icon {
+        width: 40px; height: 40px; border-radius: 11px;
+        display: inline-flex; align-items: center; justify-content: center; font-size: 1.05rem; flex-shrink: 0;
+    }
+    .dur-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .dur-chip {
+        border: 1px solid var(--ft-border);
+        background: #f8fafc;
+        color: #334155;
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 5px 12px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .dur-chip:hover, .dur-chip.active {
+        background: var(--ft-primary);
+        border-color: var(--ft-primary);
+        color: #fff;
+    }
+    .estimator-card {
+        background:
+            radial-gradient(circle at 90% 10%, rgba(249, 115, 22, 0.28), transparent 46%),
+            #0b1120;
+        color: #fff;
+        border-radius: 20px;
+        padding: 26px;
+        box-shadow: var(--ft-shadow);
+    }
+    .est-number {
+        font-size: 2.8rem;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        line-height: 1.05;
+        font-variant-numeric: tabular-nums;
+    }
+    .recent-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 11px 0;
+        border-bottom: 1px solid #f1f5f9;
+        gap: 10px;
+    }
+    .recent-item:last-child { border-bottom: none; padding-bottom: 0; }
+</style>
 
-<!-- Workout Form Section -->
-<div class="add_workout">
-    <div class="form-bg">
-        <div class="form-glass">
-            <h2>Add New Workout</h2>
-            
-            {% if messages %}
-                {% for i in messages %}
-                    <p class="success-msg">{{ i }}🔥</p>
-                {% endfor %}
-            {% endif %}
+<div class="ft-page-header">
+    <div>
+        <h1 class="ft-page-title">Log New Workout</h1>
+        <p class="ft-page-subtitle">Record your training session with live MET-based calorie estimation.</p>
+    </div>
+    <a href="{% url 'view_past_workouts' %}" class="ft-btn ft-btn-outline ft-btn-sm">
+        <i class="fas fa-clock-rotate-left"></i> Past Workouts
+    </a>
+</div>
 
-            <form method="POST">
+{% if messages %}
+    {% for i in messages %}
+        <div class="ft-alert ft-alert-success"><i class="fas fa-fire"></i> {{ i }}</div>
+    {% endfor %}
+{% endif %}
+
+<div class="row g-4 align-items-start">
+    <!-- Left Column: Workout Form -->
+    <div class="col-lg-7">
+        <div class="ft-card">
+            <form method="POST" id="logWorkoutForm">
                 {% csrf_token %}
 
-                <label for="workout_type">Workout Type:</label>
-                <select id="workout_type" name="workout_type" required>
-                    <option value="">-- Select Type --</option>
-                    <option value="weight_loss">Weight Loss</option>
-                    <option value="weight_gain">Weight Gain</option>
-                </select>
+                <!-- Interactive Type Selector synced with real <select> -->
+                <div class="mb-4">
+                    <label class="ft-label">Workout Type</label>
+                    <div class="type-pill-group">
+                        <button type="button" class="type-pill" id="pillLoss" onclick="selectType('weight_loss')">
+                            <span class="type-pill-icon" style="background:#fee2e2;color:#dc2626;"><i class="fas fa-fire"></i></span>
+                            <div>
+                                <div class="fw-bold small text-dark">Weight Loss</div>
+                                <div class="text-muted" style="font-size:0.74rem;">Cardio &amp; fat burn</div>
+                            </div>
+                        </button>
+                        <button type="button" class="type-pill" id="pillGain" onclick="selectType('weight_gain')">
+                            <span class="type-pill-icon" style="background:#d1fae5;color:#059669;"><i class="fas fa-dumbbell"></i></span>
+                            <div>
+                                <div class="fw-bold small text-dark">Weight Gain</div>
+                                <div class="text-muted" style="font-size:0.74rem;">Strength &amp; muscle</div>
+                            </div>
+                        </button>
+                    </div>
+                    <select id="workout_type" name="workout_type" required style="position:absolute;opacity:0;pointer-events:none;height:0;width:0;">
+                        <option value="">-- Select Type --</option>
+                        <option value="weight_loss">Weight Loss</option>
+                        <option value="weight_gain">Weight Gain</option>
+                    </select>
+                </div>
 
-                <label for="workout_name">Workout Name:</label>
-                <select id="workout_name" name="workout_name" required>
-                    <option value="">-- Select Workout --</option>
+                <!-- Workout Dropdown (filtered cross-browser via JS) -->
+                <div class="mb-4">
+                    <label class="ft-label" for="workout_name">Exercise</label>
+                    <select class="ft-select" id="workout_name" name="workout_name" required>
+                        <option value="">-- Select Workout --</option>
+                    </select>
+                </div>
 
-                    <optgroup label="Weight Loss Workouts" id="loss-options">
-                        {% for workout in weight_loss_workouts %}
-                            <option value="{{ workout.workout_name }}">{{ workout.workout_name }}</option>
-                        {% empty %}
-                            <option disabled>No weight loss workouts available</option>
-                        {% endfor %}
-                    </optgroup>
+                <!-- Duration + Date -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="ft-label" for="duration">Duration (minutes)</label>
+                        <input class="ft-input" type="number" min="1" max="600" id="duration" name="duration" value="30" placeholder="e.g. 45" required>
+                        <div class="dur-chips">
+                            <button type="button" class="dur-chip" onclick="setDuration(15)">15m</button>
+                            <button type="button" class="dur-chip active" onclick="setDuration(30)">30m</button>
+                            <button type="button" class="dur-chip" onclick="setDuration(45)">45m</button>
+                            <button type="button" class="dur-chip" onclick="setDuration(60)">60m</button>
+                            <button type="button" class="dur-chip" onclick="setDuration(90)">90m</button>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="ft-label" for="date">Workout Date</label>
+                        <input class="ft-input" type="date" id="date" name="date" value="{{ today_str }}" required>
+                        <div class="small text-muted mt-2">
+                            <i class="far fa-user me-1"></i>Calculated for <strong>{{ user.weight }} kg</strong> body weight
+                        </div>
+                    </div>
+                </div>
 
-                    <optgroup label="Weight Gain Workouts" id="gain-options">
-                        {% for workout in weight_gain_workouts %}
-                            <option value="{{ workout.workout_name }}">{{ workout.workout_name }}</option>
-                        {% empty %}
-                            <option disabled>No weight gain workouts available</option>
-                        {% endfor %}
-                    </optgroup>
-                </select>
-
-                <label for="duration">Duration (minutes):</label>
-                <input type="number" id="duration" name="duration" placeholder="Enter Duration" required>
-
-                <label for="date">Date:</label>
-                <input type="date" id="date" name="date" required>
-
-                <button type="submit">Save Workout</button>
+                <div class="d-flex gap-2 pt-2 border-top">
+                    <button type="submit" class="ft-btn ft-btn-primary px-4 py-2 flex-fill">
+                        <i class="fas fa-check"></i> Save Workout Session
+                    </button>
+                    <a href="{% url 'workout' %}" class="ft-btn ft-btn-outline px-3">Browse Library</a>
+                </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Right Column: Live Estimator + Recent Logs -->
+    <div class="col-lg-5 d-flex flex-column gap-3">
+        <div class="estimator-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="small text-uppercase fw-bold" style="color:#fdba74;letter-spacing:0.08em;">
+                    <i class="fas fa-bolt me-1"></i> Live Estimate
+                </span>
+                <span class="ft-badge" style="background:rgba(255,255,255,0.1);color:#e2e8f0;border:none;" id="estMetBadge">MET —</span>
+            </div>
+            <div class="est-number">
+                <span id="estCalories">0</span> <span class="fs-5 fw-semibold text-light opacity-75">kcal</span>
+            </div>
+            <p class="small text-light opacity-75 mb-3 mt-1" id="estSummary">
+                Choose a workout type and exercise to preview your calorie burn.
+            </p>
+            <div class="d-flex gap-3 pt-3" style="border-top:1px solid rgba(255,255,255,0.1);font-size:0.82rem;">
+                <div><span class="text-light opacity-50 d-block">Weight</span><strong>{{ user.weight }} kg</strong></div>
+                <div><span class="text-light opacity-50 d-block">Duration</span><strong id="estDur">30 min</strong></div>
+                <div><span class="text-light opacity-50 d-block">Intensity</span><strong id="estIntensity">—</strong></div>
+            </div>
+        </div>
+
+        <div class="ft-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold mb-0"><i class="fas fa-history me-2" style="color:var(--ft-primary);"></i>Recent Sessions</h6>
+                <a href="{% url 'view_past_workouts' %}" class="small fw-semibold text-decoration-none" style="color:var(--ft-primary);">All →</a>
+            </div>
+            {% if recent_workouts %}
+                {% for w in recent_workouts %}
+                    <div class="recent-item">
+                        <div style="min-width:0;">
+                            <div class="fw-semibold small text-truncate">{{ w.workout_name }}</div>
+                            <div class="text-muted" style="font-size:0.75rem;">{{ w.workout_duration }} min &bull; {{ w.workout_date|date:"d M Y" }}</div>
+                        </div>
+                        <span class="ft-badge ft-badge-orange text-nowrap">{{ w.calories_burned|floatformat:0 }} kcal</span>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted small mb-0 py-2">No workouts logged yet. Save your first session to see it here!</p>
+            {% endif %}
         </div>
     </div>
 </div>
 
-<!-- JS to Filter Workout Options -->
 <script>
-    const workoutType = document.getElementById("workout_type");
-    const lossOptions = document.getElementById("loss-options");
-    const gainOptions = document.getElementById("gain-options");
+    const userWeight = {{ user.weight|default:70 }};
+    const workoutData = {
+        weight_loss: [
+            {% for w in weight_loss_workouts %}
+                { name: "{{ w.workout_name|escapejs }}", met: {{ w.met_value|default:5.0 }} },
+            {% endfor %}
+        ],
+        weight_gain: [
+            {% for w in weight_gain_workouts %}
+                { name: "{{ w.workout_name|escapejs }}", met: {{ w.met_value|default:5.0 }} },
+            {% endfor %}
+        ]
+    };
 
-    function filterWorkoutOptions() {
-        const type = workoutType.value;
-        lossOptions.style.display = type === "weight_loss" ? "block" : "none";
-        gainOptions.style.display = type === "weight_gain" ? "block" : "none";
+    const typeSelect = document.getElementById('workout_type');
+    const nameSelect = document.getElementById('workout_name');
+    const durationInput = document.getElementById('duration');
+
+    function selectType(type) {
+        typeSelect.value = type;
+        document.getElementById('pillLoss').className = 'type-pill' + (type === 'weight_loss' ? ' active-loss' : '');
+        document.getElementById('pillGain').className = 'type-pill' + (type === 'weight_gain' ? ' active-gain' : '');
+
+        nameSelect.innerHTML = '<option value="">-- Select Workout --</option>';
+        const list = workoutData[type] || [];
+        list.forEach(item => {
+            const opt = document.createElement('option');
+            opt.value = item.name;
+            opt.textContent = `${item.name}  (MET ${item.met})`;
+            opt.dataset.met = item.met;
+            nameSelect.appendChild(opt);
+        });
+        if (list.length > 0) {
+            nameSelect.selectedIndex = 1;
+        }
+        updateEstimate();
     }
 
-    workoutType.addEventListener("change", filterWorkoutOptions);
-    document.addEventListener("DOMContentLoaded", filterWorkoutOptions);
+    function setDuration(mins) {
+        durationInput.value = mins;
+        document.querySelectorAll('.dur-chip').forEach(btn => {
+            btn.classList.toggle('active', btn.textContent.trim() === mins + 'm');
+        });
+        updateEstimate();
+    }
+
+    function updateEstimate() {
+        const selected = nameSelect.options[nameSelect.selectedIndex];
+        const met = selected && selected.dataset.met ? parseFloat(selected.dataset.met) : 0;
+        const mins = parseFloat(durationInput.value) || 0;
+        const cals = met > 0 ? Math.round(met * userWeight * (mins / 60)) : 0;
+
+        document.getElementById('estCalories').textContent = cals;
+        document.getElementById('estMetBadge').textContent = met > 0 ? `MET ${met}` : 'MET —';
+        document.getElementById('estDur').textContent = `${mins} min`;
+        document.getElementById('estIntensity').textContent =
+            met >= 9 ? 'High' : met >= 5.5 ? 'Moderate' : met > 0 ? 'Light' : '—';
+        document.getElementById('estSummary').textContent = met > 0
+            ? `Estimated burn for ${selected.value.trim()} (${mins} min) at ${userWeight} kg body weight.`
+            : 'Choose a workout type and exercise to preview your calorie burn.';
+    }
+
+    nameSelect.addEventListener('change', updateEstimate);
+    durationInput.addEventListener('input', () => {
+        document.querySelectorAll('.dur-chip').forEach(btn => btn.classList.remove('active'));
+        updateEstimate();
+    });
+
+    document.addEventListener('DOMContentLoaded', () => selectType('weight_loss'));
 </script>
-
-<!-- Styling -->
-<style>
-/* 💡 Light Background */
-body {
-    background-color: #FFFFF0;
-    }
-
-/* Centered Form Layout */
-.add_workout {
-    width: 100%;
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 30px;
-    box-sizing: border-box;
-}
-
-/* Form Card Style */
-.form-glass {
-    background-color: #ffffffcc; /* Light white with slight opacity */
-    padding: 35px;
-    border-radius: 12px;
-    width: 100%;
-    max-width: 450px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
-}
-
-.form-glass h2 {
-    text-align: center;
-    margin-bottom: 25px;
-    color: #333;
-    font-size: 30px;
-}
-
-.form-glass label {
-    font-weight: 600;
-    margin-top: 15px;
-    display: block;
-    color: #444;
-}
-
-.form-glass input,
-.form-glass select {
-    width: 100%;
-    padding: 12px;
-    margin-top: 8px;
-    margin-bottom: 18px;
-    border-radius: 8px;
-    border: 1px solid #bbb;
-    font-size: 16px;
-    background: #fdfdfd;
-    color: #000;
-}
-
-.form-glass button {
-    width: 100%;
-    padding: 14px;
-    background-color: #66bb6a; /* Light green */
-    color: #fff;
-    font-weight: bold;
-    font-size: 18px;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background 0.3s ease;
-}
-
-.form-glass button:hover {
-    background-color: #4caf50;
-}
-
-.success-msg {
-    color: #43a047;
-    font-size: 18px;
-    text-align: center;
-    font-weight: 600;
-}
-</style>
-
 {% endblock %}

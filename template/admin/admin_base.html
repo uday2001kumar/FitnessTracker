@@ -3,159 +3,85 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Admin Dashboard</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <title>Admin Console — Fitness Tracker</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {  
-            margin: 0;
-            font-family: 'Segoe UI', sans-serif;
-            background: #efeff0;
-            overflow: hidden; /* prevent whole-page scrolling */
-        }
-
-        .admin-container {
-            display: flex;
-            height: 100vh; /* fix the height so only content scrolls */
-        }
-
-        .sidebar {
-            width: 250px;
-            background: rgba(30, 30, 47, 0.85);
-            color: white;
-            padding: 25px 20px;
-            position: fixed;
-            height: 100vh;
-            overflow-y: auto;
-            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.2);
-        }
-
-        .sidebar h2 {
-            text-align: center;
-            margin-bottom: 30px;
-            font-size: 26px;
-            color: #ffcc00;
-        }
-
-        .sidebar a {
-            display: block;
-            color: white;
-            padding: 12px 15px;
-            border-radius: 12px;
-            text-decoration: none;
-            font-weight: 500;
-            transition: all 0.3s ease;
-            margin-bottom: 12px;
-        }
-
-        .sidebar a:hover,
-        .sidebar a.active {
-            background: #ffcc00;
-            color: #1e1e2f;
-            transform: translateX(5px);
-        }
-
-        .sidebar a i {
-            margin-right: 10px;
-        }
-
-        .dropdown-menu {
-            padding-left: 15px;
-            margin-top: -8px;
-            margin-bottom: 10px;
-        }
-
-        .dropdown-menu a {
-            font-size: 14px;
-            background-color: rgba(255, 255, 255, 0.05);
-            border-radius: 8px;
-            margin: 5px 0;
-            padding: 8px 12px;
-            transition: background 0.3s ease;
-        }
-
-        .dropdown-menu a:hover {
-            background-color: #ffcc00;
-            color: #1e1e2f;
-        }
-
-        .content {
-            margin-left: 250px;
-            padding: 40px;
-            flex: 1;
-            overflow-y: auto;  /* Allow scrolling inside the content */
-            height: 100vh;  /* Ensure it takes full height */
-            color: #fff;
-         
-        }
-
-        .admin-header {
-            font-size: 28px;
-            font-weight: bold;
-            color: #fff;
-            margin-bottom: 20px;
-            text-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
-        }
-
-        @media (max-width: 768px) {
-            .sidebar {
-                width: 100%;
-                height: auto;
-                position: relative;
-                border-radius: 0;
-            }
-
-            .content {
-                margin-left: 0;
-            }
-        }
-    </style>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}">
 </head>
 <body>
-<div class="admin-container">
-    <div class="sidebar">
-        <h2>Admin Panel</h2>
-        <a href="{% url 'admin_dashboard' %}">
-            <i class="fas fa-tachometer-alt"></i> Dashboard
+<div class="ft-shell">
+    <div class="ft-backdrop" id="ftBackdrop" onclick="toggleFtSidebar()"></div>
+
+    <aside class="ft-sidebar" id="ftSidebar">
+        <div class="ft-sidebar-brand">
+            <a class="ft-brand" href="{% url 'admin_dashboard' %}">
+                <span class="ft-brand-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706);box-shadow:0 6px 16px rgba(245,158,11,0.3);"><i class="fas fa-shield-halved"></i></span>
+                <span>Admin<span style="color:var(--ft-amber);">Panel</span></span>
+            </a>
+        </div>
+
+        <div class="ft-sidebar-section">Overview</div>
+        <a href="{% url 'admin_dashboard' %}" class="ft-side-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+            <i class="fas fa-gauge-high"></i> Dashboard
         </a>
-        <a href="{% url 'admin_users' %}">
+        <a href="{% url 'admin_users' %}" class="ft-side-link {% if request.resolver_match.url_name in 'admin_users,admin_view_user' %}active{% endif %}">
             <i class="fas fa-users"></i> Manage Users
         </a>
-
-        <!-- Workouts Dropdown -->
-        <a href="#" onclick="toggleDropdown('workoutDropdown')">
-            <i class="fas fa-dumbbell"></i> Workouts <i class="fas fa-caret-down float-end"></i>
+        <a href="{% url 'admin_payments' %}" class="ft-side-link {% if request.resolver_match.url_name == 'admin_payments' %}active{% endif %}">
+            <i class="fas fa-credit-card"></i> Payments &amp; Plans
         </a>
-        <div id="workoutDropdown" class="dropdown-menu" style="display: none;">
+
+        <div class="ft-sidebar-section mt-2">Catalog</div>
+        <a href="#" class="ft-side-link" onclick="toggleDropdown('workoutDropdown'); return false;">
+            <i class="fas fa-dumbbell"></i> Workouts <i class="fas fa-chevron-down ms-auto small"></i>
+        </a>
+        <div id="workoutDropdown" class="ft-side-submenu" style="display: {% if request.resolver_match.url_name in 'Admin_add_workout,Admin_View_Workouts,Admin_Delete_Workout' %}block{% else %}none{% endif %};">
             <a href="{% url 'Admin_add_workout' %}"><i class="fas fa-plus-circle"></i> Add Workout</a>
             <a href="{% url 'Admin_View_Workouts' %}"><i class="fas fa-eye"></i> View Workouts</a>
             <a href="{% url 'Admin_Delete_Workout' %}"><i class="fas fa-trash-alt"></i> Delete Workout</a>
         </div>
 
-        <!-- Nutrition Dropdown -->
-        <a href="#" onclick="toggleDropdown('nutritionDropdown')">
-            <i class="fas fa-apple-alt"></i> Nutrition <i class="fas fa-caret-down float-end"></i>
+        <a href="#" class="ft-side-link" onclick="toggleDropdown('nutritionDropdown'); return false;">
+            <i class="fas fa-apple-alt"></i> Nutrition <i class="fas fa-chevron-down ms-auto small"></i>
         </a>
-        <div id="nutritionDropdown" class="dropdown-menu" style="display: none;">
+        <div id="nutritionDropdown" class="ft-side-submenu" style="display: {% if request.resolver_match.url_name in 'admin_add_nutrition,Admin_View_Nutrition,Admin_Delete_Nutrition_List' %}block{% else %}none{% endif %};">
             <a href="{% url 'admin_add_nutrition' %}"><i class="fas fa-plus-circle"></i> Add Nutrition</a>
             <a href="{% url 'Admin_View_Nutrition' %}"><i class="fas fa-eye"></i> View Nutrition</a>
             <a href="{% url 'Admin_Delete_Nutrition_List' %}"><i class="fas fa-trash-alt"></i> Delete Nutrition</a>
         </div>
 
-        <a href="{% url 'index' %}">
-            <i class="fas fa-sign-out-alt"></i> Logout
-        </a>
-    </div>
+        <div class="ft-sidebar-footer">
+            <a href="{% url 'pricing' %}" class="ft-side-link">
+                <i class="fas fa-crown text-warning"></i> View Public Plans
+            </a>
+            <a href="{% url 'index' %}" class="ft-side-link">
+                <i class="fas fa-right-from-bracket text-danger"></i> Exit Admin
+            </a>
+        </div>
+    </aside>
 
-    <div class="content">
-        {% block content %}
-        <div class="admin-header">Welcome to Admin Dashboard</div>
-        <!-- Additional admin content goes here -->
-        {% endblock %}
+    <div class="ft-main">
+        <header class="ft-topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button type="button" class="ft-menu-toggle" onclick="toggleFtSidebar()" aria-label="Menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <span class="fw-bold text-dark">Fitness Tracker Admin</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <a href="{% url 'admin_payments' %}" class="ft-btn ft-btn-outline ft-btn-sm d-none d-sm-inline-flex">
+                    <i class="fas fa-indian-rupee-sign"></i> Revenue
+                </a>
+                <a href="{% url 'index' %}" class="ft-btn ft-btn-dark ft-btn-sm">
+                    <i class="fas fa-house"></i> Site
+                </a>
+            </div>
+        </header>
+
+        <main class="ft-content">
+            {% block content %}{% endblock %}
+        </main>
     </div>
 </div>
 
@@ -164,6 +90,11 @@
         const menu = document.getElementById(id);
         menu.style.display = (menu.style.display === "none" || menu.style.display === "") ? "block" : "none";
     }
+    function toggleFtSidebar() {
+        document.getElementById('ftSidebar').classList.toggle('open');
+        document.getElementById('ftBackdrop').classList.toggle('show');
+    }
 </script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

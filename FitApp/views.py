@@ -20,17 +20,17 @@ from .models import UserProfile
 
 def signupview(request):
     if request.method == 'POST':
-        name = request.POST.get('name')
-        username = request.POST.get('username')
+        name = (request.POST.get('name') or '').strip()
         age = request.POST.get('age')
-        gender = request.POST.get('gender')
+        raw_gender = (request.POST.get('gender') or 'Other').strip().title()
+        gender = raw_gender if raw_gender in ('Male', 'Female', 'Other') else 'Other'
         dob = request.POST.get('dob')
         height = request.POST.get('height')
         weight = request.POST.get('weight')
-        fitness_level = request.POST.get('fitness_level')
-        email = request.POST.get('email')
-        password = request.POST.get('password')
-        confirm_password = request.POST.get('confirm_password')
+        fitness_level = request.POST.get('fitness_level') or 'Beginner'
+        email = (request.POST.get('email') or '').strip()
+        password = request.POST.get('password') or ''
+        confirm_password = request.POST.get('confirm_password') or ''
         photo = request.FILES.get('photo')
 
         # Basic validations
@@ -38,8 +38,8 @@ def signupview(request):
             messages.error(request, "Passwords do not match.")
             return redirect('signup')
 
-        if UserProfile.objects.filter(username=username).exists():
-            messages.error(request, "Username already taken.")
+        if len(password) > 10:
+            messages.error(request, "Password must be 10 characters or fewer.")
             return redirect('signup')
 
         if UserProfile.objects.filter(email=email).exists():
@@ -47,23 +47,21 @@ def signupview(request):
             return redirect('signup')
 
         try:
-            profile = UserProfile.objects.create(
+            UserProfile.objects.create(
                 name=name,
-                username=username,
                 age=int(age),
                 gender=gender,
-                date_of_birth=dob,  # Must be YYYY-MM-DD or parsed
+                date_of_birth=dob,
                 height=float(height),
                 weight=float(weight),
                 fitness_level=fitness_level,
                 email=email,
                 photo=photo,
                 date_joined=timezone.now(),
-                password=password
+                password=password,
             )
-            profile.save()
-            messages.success(request, "Signup successful! Please login.")
-            return render(request,'signup.html')  # Use redirect after POST
+            messages.success(request, "Account created successfully! Please log in.")
+            return redirect('login')
 
         except Exception as e:
             messages.error(request, f"Error: {e}")
@@ -99,10 +97,96 @@ def about(request):
     return render(request,'about.html')
 
 def home(request):
-    email=request.session.get("email")
+    import json
+    from datetime import date, timedelta
+    from django.db.models import Sum
+    from django.utils import timezone
+    from .models import Add_Nutrition, Add_Workout
+    from .payments import get_user_subscription
+
+    email = request.session.get("email")
+    today = timezone.localdate()
+    context = {
+        'email': email,
+        'today': today,
+        'subscription': None,
+        'user': None,
+        'bmi': None,
+        'bmi_status': '',
+        'calories_burned_today': 0,
+        'daily_burn_goal': 700,
+        'burn_pct': 0,
+        'calories_consumed_today': 0,
+        'daily_intake_goal': 2500,
+        'intake_pct': 0,
+        'workout_minutes_today': 0,
+        'workouts_today_count': 0,
+        'total_workouts': 0,
+        'total_meals': 0,
+        'net_calories_today': 0,
+        'recent_workouts': [],
+        'recent_meals': [],
+        'weekly_labels': json.dumps([]),
+        'weekly_burned': json.dumps([]),
+        'weekly_consumed': json.dumps([]),
+    }
+
     if email:
-        return render(request,'home2.html',{'email':email})
-    return render(request,'home2.html')
+        user = UserProfile.objects.filter(email=email).first()
+        if user:
+            subscription = get_user_subscription(user)
+            height_m = user.height / 100.0 if user.height else 0
+            bmi = round(user.weight / (height_m ** 2), 1) if height_m > 0 else 0
+            bmi_status = (
+                "Underweight" if bmi < 18.5
+                else "Normal" if bmi < 25
+                else "Overweight" if bmi < 30
+                else "Obese"
+            )
+
+            today_workouts = Add_Workout.objects.filter(user=user, workout_date__date=today)
+            today_meals = Add_Nutrition.objects.filter(user=user, date_added__date=today)
+
+            burned_today = round(today_workouts.aggregate(total=Sum('calories_burned'))['total'] or 0)
+            consumed_today = round(today_meals.aggregate(total=Sum('total_calories'))['total'] or 0)
+            minutes_today = today_workouts.aggregate(total=Sum('workout_duration'))['total'] or 0
+
+            daily_burn_goal = 700
+            daily_intake_goal = 2500
+
+            labels, burned_series, consumed_series = [], [], []
+            for offset in range(6, -1, -1):
+                day = today - timedelta(days=offset)
+                labels.append(day.strftime('%a'))
+                b_val = Add_Workout.objects.filter(user=user, workout_date__date=day).aggregate(t=Sum('calories_burned'))['t'] or 0
+                c_val = Add_Nutrition.objects.filter(user=user, date_added__date=day).aggregate(t=Sum('total_calories'))['t'] or 0
+                burned_series.append(round(b_val))
+                consumed_series.append(round(c_val))
+
+            context.update({
+                'user': user,
+                'subscription': subscription,
+                'bmi': bmi,
+                'bmi_status': bmi_status,
+                'calories_burned_today': burned_today,
+                'daily_burn_goal': daily_burn_goal,
+                'burn_pct': min(100, round((burned_today / daily_burn_goal) * 100)) if daily_burn_goal else 0,
+                'calories_consumed_today': consumed_today,
+                'daily_intake_goal': daily_intake_goal,
+                'intake_pct': min(100, round((consumed_today / daily_intake_goal) * 100)) if daily_intake_goal else 0,
+                'workout_minutes_today': minutes_today,
+                'workouts_today_count': today_workouts.count(),
+                'total_workouts': Add_Workout.objects.filter(user=user).count(),
+                'total_meals': Add_Nutrition.objects.filter(user=user).count(),
+                'net_calories_today': consumed_today - burned_today,
+                'recent_workouts': Add_Workout.objects.filter(user=user).order_by('-workout_date')[:5],
+                'recent_meals': Add_Nutrition.objects.filter(user=user).order_by('-date_added')[:5],
+                'weekly_labels': json.dumps(labels),
+                'weekly_burned': json.dumps(burned_series),
+                'weekly_consumed': json.dumps(consumed_series),
+            })
+
+    return render(request, 'home2.html', context)
 
 def logout(request):
     email=request.session.get("email")
@@ -125,7 +209,9 @@ def profile_view(request):
         messages.error(request, "Profile not found.")
         return redirect('login')
 
-    return render(request, 'profile.html', {'userprofile': userprofile})
+    from .payments import get_user_subscription
+    subscription = get_user_subscription(userprofile)
+    return render(request, 'profile.html', {'userprofile': userprofile, 'subscription': subscription})
 
 def profile(request):
     user_email = request.session.get('email')
@@ -212,8 +298,11 @@ def profile(request):
 
     muscle_mass = round(0.5 * lbm, 2)
     bone_mass = round(0.15 * lbm, 2)
+    from .payments import get_user_subscription
+    subscription = get_user_subscription(userprofile)
     context = {
         'userprofile':userprofile,
+        'subscription': subscription,
         'today':today,
         'weight':weight,
         'control_status':control_status,
@@ -349,9 +438,16 @@ def workouthome(request):
 
 def workout(request):
     email = request.session.get("email")
-    if email:
-        user = UserProfile.objects.get(email=email)
-    return render(request,'workout/workout.html',{'user':user})
+    user = UserProfile.objects.get(email=email) if email else None
+    loss_qs = Admin_Workout.objects.filter(category="loss")
+    gain_qs = Admin_Workout.objects.filter(category="gain")
+    featured_workouts = list(Admin_Workout.objects.all()[:6])
+    return render(request, 'workout/workout.html', {
+        'user': user,
+        'loss_count': loss_qs.count(),
+        'gain_count': gain_qs.count(),
+        'featured_workouts': featured_workouts,
+    })
 
 def weight_loss(request):
     email = request.session.get("email")
@@ -387,7 +483,9 @@ def add_workout(request):
     context = {
         'weight_loss_workouts': weight_loss_workouts,
         'weight_gain_workouts': weight_gain_workouts,
-        'user':user
+        'user': user,
+        'today_str': date.today().isoformat(),
+        'recent_workouts': Add_Workout.objects.filter(user=user).order_by('-workout_date')[:4],
     }
     if request.method == "POST":
         workout_type = request.POST["workout_type"]
@@ -468,11 +566,17 @@ def view_past_workouts(request):
         return redirect('login')
 
 
-def delete_workout(request,pk):
-    
-    m4=Add_Workout.objects.get(id=pk)
-    m4.delete()
-    messages.success(request,"Workout Deleted Successfully!")
+def delete_workout(request, pk):
+    email = request.session.get("email")
+    if email:
+        m4 = Add_Workout.objects.filter(pk=pk, user__email=email).first()
+    else:
+        m4 = Add_Workout.objects.filter(pk=pk).first()
+    if m4:
+        m4.delete()
+        messages.success(request, "Workout Deleted Successfully!")
+    else:
+        messages.error(request, "Workout record not found.")
     return redirect(view_past_workouts)
 
 
@@ -844,7 +948,15 @@ def nutritions(request):
     else:
         user=UserProfile.objects.get(email=email)
 
-    return render(request,'nutrition/nutritions.html',{'user':user})
+    loss_qs = Admin_Nutrition.objects.filter(goal_type="Weight Loss")
+    gain_qs = Admin_Nutrition.objects.filter(goal_type="Weight Gain")
+    featured_foods = list(Admin_Nutrition.objects.all()[:6])
+    return render(request, 'nutrition/nutritions.html', {
+        'user': user,
+        'loss_count': loss_qs.count(),
+        'gain_count': gain_qs.count(),
+        'featured_foods': featured_foods,
+    })
 from .models import Add_Nutrition
 def add_nutrition(request):
     email = request.session.get("email")
@@ -860,7 +972,9 @@ def add_nutrition(request):
     context = {
         'weight_loss_nutritions': weight_loss_nutritions,
         'weight_gain_nutritions': weight_gain_nutritions,
-        'user':user
+        'user': user,
+        'today_str': date.today().isoformat(),
+        'recent_meals': Add_Nutrition.objects.filter(user=user).order_by('-date_added')[:4],
     }
 
     if request.method == "POST":
@@ -1146,10 +1260,19 @@ def nutrition_comparison(request):
 # Admin Details
 from .models import Admin_Workout,Admin_Nutrition
 def admin_dashboard(request):
+    from .models import Payment, UserSubscription
     user_count=UserProfile.objects.count()
     workout_logged=Admin_Workout.objects.count()
     nutritions=Admin_Nutrition.objects.count()
-    return render(request,'admin/admin_dashboard.html',{'user_count':user_count,'workout_logged':workout_logged,'nutritions':nutritions})
+    total_revenue = Payment.objects.filter(status='paid').aggregate(Sum('amount'))['amount__sum'] or 0
+    active_paid_subs = UserSubscription.objects.filter(status='active').exclude(plan__code='free').count()
+    return render(request,'admin/admin_dashboard.html',{
+        'user_count':user_count,
+        'workout_logged':workout_logged,
+        'nutritions':nutritions,
+        'total_revenue':total_revenue,
+        'active_paid_subs':active_paid_subs,
+    })
 
 def admin_users(request):
     users=UserProfile.objects.all()
@@ -1198,8 +1321,10 @@ def Admin_Delete_Workout_List(request,pk):
 
 
 def admin_view_user(request,pk):
+    from .payments import get_user_subscription
     user_view=UserProfile.objects.get(id=pk)
-    return render(request,'admin/view_user.html',{'user_view':user_view})
+    subscription = get_user_subscription(user_view)
+    return render(request,'admin/view_user.html',{'user_view':user_view, 'subscription': subscription})
 def admin_add_nutrition(request):
     if request.method == "POST":
         # Retrieve form data

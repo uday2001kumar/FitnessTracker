@@ -1,128 +1,87 @@
 {% extends 'admin/admin_base.html' %}
 {% load static %}
-
 {% block content %}
-<style>
-    body {
-        background-color: #fff0e6; /* Light blue background */
-        font-family: 'Segoe UI', sans-serif;
-        margin: 0;
-        padding: 0;
-    }
-    .form-table-container {
-        max-width: 550px;
-        margin: 30px auto;
-        padding: 25px 30px;
-        background: rgba(255, 255, 255, 0.95);
-        border-radius: 15px;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-    }
-
-    .form-table-container h2 {
-        text-align: center;
-        font-weight: bold;
-        margin-bottom: 20px;
-        color: #0d6efd;
-    }
-
-    table {
-        width: 100%;
-    }
-
-    td {
-        padding: 10px 5px;
-        vertical-align: top;
-    }
-
-    .form-label {
-        font-weight: 600;
-        color: #333;
-        display: inline-block;
-        margin-bottom: 6px;
-    }
-
-    .form-control, .form-select, textarea {
-        width: 100%;
-        padding: 10px 12px;
-        border-radius: 6px;
-        border: 1px solid #ccc;
-        font-size: 14px;
-        color: black;
-    }
-
-    .form-control:focus, .form-select:focus, textarea:focus {
-        outline: none;
-        border-color: #0d6efd;
-        box-shadow: 0 0 6px #0d6efd55;
-    }
-
-    .btn-submit {
-        background-color: #0d6efd;
-        color: #fff;
-        font-weight: bold;
-        padding: 10px 25px;
-        border: none;
-        border-radius: 8px;
-        margin-top: 15px;
-        cursor: pointer;
-        transition: background 0.3s;
-    }
-
-    .btn-submit:hover {
-        background-color: #084298;
-    }
-
-    .alert {
-        margin-top: 10px;
-    }
-</style>
-
-<div class="form-table-container">
-    <h2>Add Workout</h2>
-
-    {% if messages %}
-        {% for message in messages %}
-            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-                <p style="color: green;text-align: center;font-size: 20px;">{{ message }}</p>
-            </div>
-        {% endfor %}
-    {% endif %}
-
-    <form method="POST" enctype="multipart/form-data">
-        {% csrf_token %}
-        <table>
-            <tr>
-                <td><label class="form-label">Workout Name</label></td>
-                <td><input type="text" name="workout_name" class="form-control" placeholder="Enter Workout Name" required></td>
-            </tr>
-            <tr>
-                <td><label class="form-label">Workout Image</label></td>
-                <td><input type="file" name="image" class="form-control" accept="image/*"></td>
-            </tr>
-            <tr>
-                <td><label class="form-label">MET Values</label></td>
-                <td><input type="number" step="0.1" name="met_value" class="form-control" required placeholder="e.g., 6.5"></td>
-            </tr>
-            <tr>
-                <td><label class="form-label">Description</label></td>
-                <td><textarea name="description" rows="3" class="form-control" placeholder="Description of the Workout" required></textarea></td>
-            </tr>
-            <tr>
-                <td><label class="form-label">Category</label></td>
-                <td>
-                    <select name="category" class="form-select" required>
-                        <option value="" disabled selected>Select category</option>
-                        <option value="loss">Weight Loss</option>
-                        <option value="gain">Weight Gain</option>
-                    </select>
-                </td>
-            </tr>
-            <tr>
-                <td colspan="2" style="text-align: center;">
-                    <button type="submit" class="btn-submit">Submit</button>
-                </td>
-            </tr>
-        </table>
-    </form>
+<div class="ft-page-header">
+    <div>
+        <h1 class="ft-page-title">Add Workout</h1>
+        <p class="ft-page-subtitle">Publish a new exercise routine with a live member catalog preview.</p>
+    </div>
+    <a href="{% url 'Admin_View_Workouts' %}" class="ft-btn ft-btn-outline ft-btn-sm">View Catalog</a>
 </div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="ft-alert ft-alert-{{ message.tags|default:'success' }}">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
+<div class="row g-4 align-items-start">
+    <div class="col-lg-7">
+        <div class="ft-card">
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="ft-label">Workout Name</label>
+                        <input type="text" id="prevNameIn" name="workout_name" class="ft-input" placeholder="e.g. HIIT Sprints" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="ft-label">MET Value</label>
+                        <input type="number" step="0.1" id="prevMetIn" name="met_value" class="ft-input" required placeholder="e.g. 6.5">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="ft-label">Category</label>
+                        <select name="category" id="prevCatIn" class="ft-select" required>
+                            <option value="" disabled selected>Select category</option>
+                            <option value="loss">Weight Loss</option>
+                            <option value="gain">Weight Gain</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="ft-label">Workout Image</label>
+                        <input type="file" name="image" id="prevImgIn" class="ft-input" accept="image/*">
+                    </div>
+                    <div class="col-12">
+                        <label class="ft-label">Description</label>
+                        <textarea name="description" id="prevDescIn" rows="4" class="ft-textarea" placeholder="Describe the workout, intensity, and target muscles" required></textarea>
+                    </div>
+                </div>
+                <div class="mt-4 pt-2 border-top d-flex gap-2">
+                    <button type="submit" class="ft-btn ft-btn-primary px-4"><i class="fas fa-plus"></i> Publish Workout</button>
+                    <a href="{% url 'Admin_View_Workouts' %}" class="ft-btn ft-btn-outline">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="small text-uppercase fw-bold text-muted mb-2" style="letter-spacing:0.06em;">Live Card Preview</div>
+        <div class="ft-media-card">
+            <img id="prevImg" src="{% static 'images/Workouts/Deadlifts.jpg' %}" alt="Preview">
+            <div class="ft-media-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="ft-badge ft-badge-slate" id="prevCat">Category</span>
+                    <span class="small fw-semibold text-muted" id="prevMet">MET —</span>
+                </div>
+                <h5 class="fw-bold mb-1" id="prevName">Workout Title</h5>
+                <p class="text-muted small mb-0" id="prevDesc">Your workout description will appear here as members see it.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('prevNameIn').addEventListener('input', e => document.getElementById('prevName').textContent = e.target.value || 'Workout Title');
+    document.getElementById('prevMetIn').addEventListener('input', e => document.getElementById('prevMet').textContent = e.target.value ? `MET ${e.target.value}` : 'MET —');
+    document.getElementById('prevDescIn').addEventListener('input', e => document.getElementById('prevDesc').textContent = e.target.value || 'Your workout description will appear here.');
+    document.getElementById('prevCatIn').addEventListener('change', e => {
+        const el = document.getElementById('prevCat');
+        el.textContent = e.target.value === 'loss' ? 'Weight Loss' : 'Weight Gain';
+        el.className = 'ft-badge ' + (e.target.value === 'loss' ? 'ft-badge-red' : 'ft-badge-emerald');
+    });
+    document.getElementById('prevImgIn').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (file) document.getElementById('prevImg').src = URL.createObjectURL(file);
+    });
+</script>
 {% endblock %}

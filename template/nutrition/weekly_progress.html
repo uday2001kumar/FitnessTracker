@@ -1,44 +1,21 @@
 {% extends 'nutrition/nutrition_base.html' %}
 {% load static %}
 {% block content %}
-
-<style>
-    .nutrition-progress{
-        background: url("{% static 'images/nutritions/img2.jpg' %}") no-repeat center center fixed;
-        background-size: cover;
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 20px;
-    }
-    .progress-container {
-        max-width: 700px;
-        margin: 40px auto;
-        background: white;
-        padding: 30px;
-        border-radius: 15px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        text-align: center;
-    }
-
-    .progress-container h2 {
-        color: #333;
-        margin-bottom: 25px;
-        font-size: 26px;
-        font-weight: 600;
-    }
-
-    .progress-container img {
-        max-width: 100%;
-        border-radius: 10px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    }
-</style>
-<div class="nutrition-progress">
-<div class="progress-container">
-    <h2>Weekly Calorie Progress</h2>
-    <img src="data:image/png;base64,{{ graph }}" alt="Weekly Progress">
+<div class="ft-page-header">
+    <div>
+        <h1 class="ft-page-title">Weekly Calorie Progress</h1>
+        <p class="ft-page-subtitle">Your calorie intake trend over the past 7 days.</p>
+    </div>
+    <a href="{% url 'monthly_report_nutrition' %}" class="ft-btn ft-btn-outline ft-btn-sm">
+        <i class="fas fa-calendar"></i> Monthly Report
+    </a>
 </div>
+
+<div class="ft-card text-center">
+    {% if graph %}
+        <img src="data:image/png;base64,{{ graph }}" alt="Weekly Progress" class="img-fluid rounded-3" style="max-height:520px;">
+    {% else %}
+        <p class="text-muted py-5 mb-0">No nutrition progress data available yet.</p>
+    {% endif %}
 </div>
 {% endblock %}

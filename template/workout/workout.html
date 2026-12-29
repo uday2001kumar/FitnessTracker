@@ -1,163 +1,90 @@
 {% extends 'workout/base_work.html' %}
 {% load static %}
 {% block content %}
-
-<!-- VIDEO Background -->
-<div class="video-background">
-    <video autoplay muted loop playsinline>
-        <source src="{% static 'images/Workouts/workout1.mp4' %}" type="video/mp4">
-        Your browser does not support the video tag.
-    </video>
+<div class="ft-page-header">
+    <div>
+        <h1 class="ft-page-title">Workout Library</h1>
+        <p class="ft-page-subtitle">Pick a training goal or jump straight into a curated exercise routine.</p>
+    </div>
+    <a href="{% url 'add_workout' %}" class="ft-btn ft-btn-primary ft-btn-sm">
+        <i class="fas fa-plus"></i> Log Custom Session
+    </a>
 </div>
 
-<!-- Workout Section (on top of video) -->
-<div class="workout-section">
-    <h2>Workout Categories</h2>
+<!-- Equal-Height Full-Bleed Editorial Category Cards -->
+<div class="row g-4 mb-5">
+    <div class="col-md-6">
+        <a href="{% url 'weight_loss' %}" class="ft-hero-cat-card">
+            <img src="{% static 'images/Workouts/jogging.jpg' %}" alt="Weight Loss Workouts" style="object-position:center;">
+            <div class="ft-hero-cat-content">
+                <span class="ft-hero-cat-meta" style="background:rgba(239,68,68,0.85);color:#fff;">
+                    <i class="fas fa-fire"></i> Fat Burn &amp; Cardio &bull; {{ loss_count }} Programs
+                </span>
+                <h2 class="fw-bold mb-1" style="letter-spacing:-0.02em;">Weight Loss</h2>
+                <p class="small text-light opacity-75 mb-3" style="max-width:420px;">
+                    Burn fat, boost metabolism, and build endurance with high-intensity cardio and conditioning circuits.
+                </p>
+                <span class="ft-btn ft-btn-danger ft-btn-sm">
+                    Explore Weight Loss <i class="fas fa-arrow-right"></i>
+                </span>
+            </div>
+        </a>
+    </div>
 
-    <div class="workout-container">
-        <!-- Weight Loss -->
-        <div class="workout-box">
-            <img src="{% static 'images/Workouts/weight_loss.webp' %}" alt="Weight Loss Workout">
-            <h3 class="loss-title">Weight Loss</h3>
-            <p>Burn fat, boost metabolism, and stay fit with high-intensity workouts.</p>
-            <a href="{% url 'weight_loss' %}" class="btn-explore weight-loss">Explore</a>
-        </div>
-
-        <!-- Weight Gain -->
-        <div class="workout-box">
-            <img src="{% static 'images/Workouts/weight_gain.webp' %}" alt="Weight Gain Workout">
-            <h3 class="gain-title">Weight Gain</h3>
-            <p>Build muscle, increase strength, and achieve a powerful physique.</p>
-            <a href="{% url 'weight_gain' %}" class="btn-explore weight-gain">Explore</a>
-        </div>
+    <div class="col-md-6">
+        <a href="{% url 'weight_gain' %}" class="ft-hero-cat-card">
+            <img src="{% static 'images/Workouts/Deadlifts.jpg' %}" alt="Weight Gain Workouts">
+            <div class="ft-hero-cat-content">
+                <span class="ft-hero-cat-meta" style="background:rgba(16,185,129,0.88);color:#fff;">
+                    <i class="fas fa-dumbbell"></i> Strength &amp; Muscle &bull; {{ gain_count }} Programs
+                </span>
+                <h2 class="fw-bold mb-1" style="letter-spacing:-0.02em;">Weight Gain</h2>
+                <p class="small text-light opacity-75 mb-3" style="max-width:420px;">
+                    Build lean muscle, increase functional strength, and achieve a powerful physique with resistance training.
+                </p>
+                <span class="ft-btn ft-btn-emerald ft-btn-sm">
+                    Explore Weight Gain <i class="fas fa-arrow-right"></i>
+                </span>
+            </div>
+        </a>
     </div>
 </div>
 
-<style>
-/* Fullscreen Video Background */
-.video-background {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    z-index: -1;
-}
+<!-- Featured Exercises Preview -->
+{% if featured_workouts %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h4 class="fw-bold mb-0">Featured Routines</h4>
+        <div class="small text-muted">Popular exercises from your catalog</div>
+    </div>
+    <a href="{% url 'add_workout' %}" class="small fw-semibold text-decoration-none" style="color:var(--ft-primary);">
+        Log a workout →
+    </a>
+</div>
 
-.video-background video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-/* Workout Section */
-.workout-section {
-    position: relative;
-    z-index: 2;
-    padding: 60px 20px;
-    min-height: 100vh;
-    text-align: center;
-    color: white;
-    background: rgba(0, 0, 0, 0.4); /* semi-transparent overlay */
-}
-
-/* Section Title */
-.workout-section h2 {
-    font-size: 2rem;
-    font-weight: bold;
-    background: linear-gradient(to right, #ffcc00, #ff9900);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    margin-bottom: 40px;
-}
-
-/* Workout Cards Container */
-.workout-container {
-    display: flex;
-    justify-content: center;
-    gap: 30px;
-    flex-wrap: wrap;
-    padding: 0 20px;
-}
-
-/* Workout Card */
-.workout-box {
-    background: rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(10px);
-    border-radius: 16px;
-    padding: 20px;
-    width: 280px;
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
-    transition: transform 0.3s ease;
-}
-
-.workout-box:hover {
-    transform: translateY(-10px);
-}
-
-.workout-box img {
-    width: 100%;
-    height: 220px;
-    object-fit: cover;
-    border-radius: 10px;
-    margin-bottom: 15px;
-}
-
-.workout-box h3 {
-    font-size: 1.5rem;
-    color: #fff;
-}
-
-.workout-box p {
-    font-size: 1rem;
-    color: #eee;
-    margin-bottom: 20px;
-}
-
-/* Buttons */
-.btn-explore {
-    display: inline-block;
-    padding: 12px 24px;
-    border-radius: 6px;
-    font-weight: bold;
-    font-size: 1rem;
-    text-decoration: none;
-    transition: 0.3s ease;
-}
-
-/* Weight Loss Button */
-.weight-loss {
-    background: #ff5252;
-    color: white;
-}
-
-.weight-loss:hover {
-    background: #e53935;
-    transform: scale(1.05);
-}
-
-/* Weight Gain Button */
-.weight-gain {
-    background: #4caf50;
-    color: white;
-}
-
-.weight-gain:hover {
-    background: #388e3c;
-    transform: scale(1.05);
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-    .workout-container {
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .workout-box {
-        width: 90%;
-    }
-}
-</style>
+<div class="ft-media-grid">
+    {% for w in featured_workouts %}
+        <div class="ft-media-card">
+            {% if w.image %}
+                <img src="{{ w.image.url }}" alt="{{ w.workout_name }}">
+            {% else %}
+                <img src="{% static 'images/Workouts/Deadlifts.jpg' %}" alt="{{ w.workout_name }}">
+            {% endif %}
+            <div class="ft-media-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="ft-badge {% if w.category == 'loss' %}ft-badge-red{% else %}ft-badge-emerald{% endif %}">
+                        {% if w.category == 'loss' %}Weight Loss{% else %}Weight Gain{% endif %}
+                    </span>
+                    <span class="small fw-semibold text-muted">MET {{ w.met_value }}</span>
+                </div>
+                <h5 class="fw-bold mb-1">{{ w.workout_name }}</h5>
+                <p class="text-muted small mb-3 flex-grow-1">{{ w.description|truncatewords:14 }}</p>
+                <a href="{% url 'add_workout' %}" class="ft-btn ft-btn-outline ft-btn-sm w-100">
+                    <i class="fas fa-plus"></i> Log This Exercise
+                </a>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
 {% endblock %}

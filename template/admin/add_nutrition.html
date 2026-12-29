@@ -1,120 +1,106 @@
 {% extends 'admin/admin_base.html' %}
 {% load static %}
-
 {% block content %}
-<div class="nutrition-form-container">
-    <h2 class="form-title">Add Nutrition</h2>
-
-    {% if messages %}
-        {% for message in messages %}
-            <div class="alert alert-{{ message.tags }}" style="color: #2e7d32;text-align: center;">{{ message }}</div>
-        {% endfor %}
-    {% endif %}
-
-    <form method="POST" enctype="multipart/form-data" class="nutrition-form">
-        {% csrf_token %}
-        
-        <!-- Food Name -->
-        <label for="food_name">Food Name</label>
-        <input type="text" name="food_name" class="form-control" placeholder="Food Name" required>
-
-        <!-- Goal Type (Category) -->
-        <label for="goal_type">Category</label>
-        <select name="goal_type" class="form-control" required>
-            <option value="Weight Loss">Weight Loss</option>
-            <option value="Weight Gain">Weight Gain</option>
-        </select>
-
-        <!-- Calories per serving -->
-        <label for="calories_per_serving">Calories per Serving</label>
-        <input type="number" step="0.01" name="calories_per_serving" placeholder="Calories" class="form-control" required>
-
-        <!-- Protein -->
-        <label for="protein">Protein (g)</label>
-        <input type="number" step="0.01" name="protein" placeholder="Proteins" class="form-control">
-
-        <!-- Carbs -->
-        <label for="carbs">Carbs (g)</label>
-        <input type="number" step="0.01" name="carbs" placeholder="Carbohydates" class="form-control">
-
-        <!-- Fats -->
-        <label for="fats">Fats (g)</label>
-        <input type="number" step="0.01" name="fats" placeholder="Fat" class="form-control">
-
-        <!-- Image -->
-        <label for="image">Food Image</label>
-        <input type="file" name="image" class="form-control">
-
-        <!-- Description -->
-        <label for="description">Description</label>
-        <textarea name="description" rows="4" class="form-control" placeholder="Description related food"></textarea>
-
-        <button type="submit" class="submit-btn">Add Nutrition</button>
-    </form>
+<div class="ft-page-header">
+    <div>
+        <h1 class="ft-page-title">Add Nutrition Item</h1>
+        <p class="ft-page-subtitle">Add a food item with macros and preview how it appears to members.</p>
+    </div>
+    <a href="{% url 'Admin_View_Nutrition' %}" class="ft-btn ft-btn-outline ft-btn-sm">View Catalog</a>
 </div>
 
-<style>
-    body {
-        background: #fff0f5;
-        font-family: 'Segoe UI', sans-serif;
-    }
+{% if messages %}
+    {% for message in messages %}
+        <div class="ft-alert ft-alert-{{ message.tags|default:'success' }}">{{ message }}</div>
+    {% endfor %}
+{% endif %}
 
-    .nutrition-form-container {
-        max-width: 600px;
-        background-color: #fff;
-        margin: 50px auto;
-        padding: 30px 40px;
-        border-radius: 15px;
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
-    }
+<div class="row g-4 align-items-start">
+    <div class="col-lg-7">
+        <div class="ft-card">
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="ft-label" for="food_name">Food Name</label>
+                        <input type="text" id="fnIn" name="food_name" class="ft-input" placeholder="e.g. Grilled Salmon" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="ft-label" for="goal_type">Category</label>
+                        <select name="goal_type" id="fgIn" class="ft-select" required>
+                            <option value="Weight Loss">Weight Loss</option>
+                            <option value="Weight Gain">Weight Gain</option>
+                        </select>
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <label class="ft-label" for="calories_per_serving">Calories</label>
+                        <input type="number" step="0.01" id="fcIn" name="calories_per_serving" placeholder="kcal" class="ft-input" required>
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <label class="ft-label" for="protein">Protein (g)</label>
+                        <input type="number" step="0.01" id="fpIn" name="protein" placeholder="0" class="ft-input">
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <label class="ft-label" for="carbs">Carbs (g)</label>
+                        <input type="number" step="0.01" id="fcbIn" name="carbs" placeholder="0" class="ft-input">
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <label class="ft-label" for="fats">Fats (g)</label>
+                        <input type="number" step="0.01" id="ffIn" name="fats" placeholder="0" class="ft-input">
+                    </div>
+                    <div class="col-12">
+                        <label class="ft-label" for="image">Food Image</label>
+                        <input type="file" name="image" id="fiIn" class="ft-input" accept="image/*">
+                    </div>
+                    <div class="col-12">
+                        <label class="ft-label" for="description">Description</label>
+                        <textarea name="description" id="fdIn" rows="3" class="ft-textarea" placeholder="Benefits and serving suggestions"></textarea>
+                    </div>
+                </div>
+                <div class="mt-4 pt-2 border-top d-flex gap-2">
+                    <button type="submit" class="ft-btn ft-btn-emerald px-4"><i class="fas fa-plus"></i> Publish Food</button>
+                    <a href="{% url 'Admin_View_Nutrition' %}" class="ft-btn ft-btn-outline">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
 
-    .form-title {
-        text-align: center;
-        color: #2e7d32;
-        font-weight: bold;
-        margin-bottom: 25px;
-    }
+    <div class="col-lg-5">
+        <div class="small text-uppercase fw-bold text-muted mb-2" style="letter-spacing:0.06em;">Live Card Preview</div>
+        <div class="ft-media-card">
+            <img id="fImgPrev" src="{% static 'images/nutritions/img4.jpg' %}" alt="Preview">
+            <div class="ft-media-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="ft-badge ft-badge-emerald" id="fGoalPrev">Weight Loss</span>
+                    <span class="small fw-semibold text-muted" id="fCalPrev">0 kcal</span>
+                </div>
+                <h5 class="fw-bold mb-2" id="fNamePrev">Food Item</h5>
+                <div class="d-flex flex-wrap gap-1 mb-2">
+                    <span class="ft-badge ft-badge-indigo" id="fProtPrev">P: 0g</span>
+                    <span class="ft-badge ft-badge-amber" id="fCarbPrev">C: 0g</span>
+                    <span class="ft-badge ft-badge-orange" id="fFatPrev">F: 0g</span>
+                </div>
+                <p class="text-muted small mb-0" id="fDescPrev">Nutritional description preview.</p>
+            </div>
+        </div>
+    </div>
+</div>
 
-    .nutrition-form label {
-        font-weight: 600;
-        margin-top: 15px;
-        display: block;
-        color: #333;
-    }
-
-    .form-control {
-        width: 100%;
-        padding: 10px 12px;
-        margin-top: 5px;
-        border: 1px solid #ccc;
-        border-radius: 10px;
-        background-color: #f9f9f9;
-        transition: 0.3s ease-in-out;
-        color:black
-    }
-
-    .form-control:focus {
-        border-color: #4caf50;
-        background-color: #fff;
-        box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
-        outline: none;
-    }
-
-    .submit-btn {
-        margin-top: 25px;
-        background: linear-gradient(to right, #66bb6a, #43a047);
-        color: #fff;
-        font-weight: bold;
-        border: none;
-        padding: 12px;
-        width: 100%;
-        border-radius: 12px;
-        transition: 0.3s ease;
-    }
-
-    .submit-btn:hover {
-        background: linear-gradient(to right, #43a047, #2e7d32);
-        cursor: pointer;
-    }
-</style>
+<script>
+    document.getElementById('fnIn').addEventListener('input', e => document.getElementById('fNamePrev').textContent = e.target.value || 'Food Item');
+    document.getElementById('fcIn').addEventListener('input', e => document.getElementById('fCalPrev').textContent = (e.target.value || 0) + ' kcal');
+    document.getElementById('fpIn').addEventListener('input', e => document.getElementById('fProtPrev').textContent = 'P: ' + (e.target.value || 0) + 'g');
+    document.getElementById('fcbIn').addEventListener('input', e => document.getElementById('fCarbPrev').textContent = 'C: ' + (e.target.value || 0) + 'g');
+    document.getElementById('ffIn').addEventListener('input', e => document.getElementById('fFatPrev').textContent = 'F: ' + (e.target.value || 0) + 'g');
+    document.getElementById('fdIn').addEventListener('input', e => document.getElementById('fDescPrev').textContent = e.target.value || 'Nutritional description preview.');
+    document.getElementById('fgIn').addEventListener('change', e => {
+        const el = document.getElementById('fGoalPrev');
+        el.textContent = e.target.value;
+        el.className = 'ft-badge ' + (e.target.value === 'Weight Loss' ? 'ft-badge-emerald' : 'ft-badge-orange');
+    });
+    document.getElementById('fiIn').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (file) document.getElementById('fImgPrev').src = URL.createObjectURL(file);
+    });
+</script>
 {% endblock %}

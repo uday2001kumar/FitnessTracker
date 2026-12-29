@@ -1,0 +1,194 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout — {{ plan.name }} Plan</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+    <style>
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 11px 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.94rem;
+        }
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            padding: 16px 0 4px;
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+    </style>
+</head>
+<body class="ft-auth-bg" style="padding-top:40px;">
+
+<div class="ft-auth-card" style="max-width:540px;padding:0;overflow:hidden;">
+    <div style="background:linear-gradient(135deg,#0b1120,#1e293b);color:#fff;padding:28px 32px;">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h4 class="fw-bold mb-1">Complete Your Subscription</h4>
+                <small class="text-light opacity-75">FitnessTracker &bull; Powered by Razorpay</small>
+            </div>
+            <div class="ft-brand-icon" style="width:44px;height:44px;"><i class="fas fa-shield-halved"></i></div>
+        </div>
+    </div>
+
+    <div style="padding:28px 32px;">
+        <div class="summary-row">
+            <span class="text-muted">Member</span>
+            <span class="fw-semibold">{{ user.name }} ({{ user.email }})</span>
+        </div>
+        <div class="summary-row">
+            <span class="text-muted">Selected Plan</span>
+            <span class="fw-semibold">{{ plan.name }}</span>
+        </div>
+        <div class="summary-row">
+            <span class="text-muted">Billing Cycle</span>
+            <span class="fw-semibold text-capitalize">{{ billing_cycle }}</span>
+        </div>
+        <div class="summary-row">
+            <span class="text-muted">Order ID</span>
+            <span class="font-monospace small">{{ payment.razorpay_order_id }}</span>
+        </div>
+        <div class="summary-total">
+            <span>Total Payable</span>
+            <span>₹{{ payment.amount }} {{ payment.currency }}</span>
+        </div>
+
+        <div id="statusMsg" class="ft-alert ft-alert-danger mt-3 d-none" role="alert"></div>
+
+        {% if demo_mode %}
+            <div class="rounded-3 p-3 my-3 small" style="background:#fffbeb;border:1px dashed #f59e0b;color:#92400e;">
+                <div class="fw-bold mb-1"><i class="fas fa-flask me-1"></i> Local Demo Mode</div>
+                Placeholder Razorpay credentials are active in <code>.env</code>. Test server-side signature verification and activation safely below.
+            </div>
+            <div class="d-grid gap-2">
+                <button type="button" class="ft-btn ft-btn-primary w-100 py-3" id="demoSuccessBtn">
+                    <i class="fas fa-check-circle"></i> Simulate Successful Payment (₹{{ payment.amount }})
+                </button>
+                <button type="button" class="ft-btn ft-btn-outline w-100 py-2 text-danger" id="demoFailBtn">
+                    <i class="fas fa-times-circle"></i> Simulate Failed / Cancelled Payment
+                </button>
+            </div>
+        {% else %}
+            <div class="d-grid gap-2 mt-4">
+                <button type="button" class="ft-btn ft-btn-primary w-100 py-3" id="rzpPayBtn">
+                    <i class="fas fa-lock"></i> Pay ₹{{ payment.amount }} with Razorpay
+                </button>
+            </div>
+        {% endif %}
+
+        <div class="text-center mt-4">
+            <a href="{% url 'pricing' %}" class="text-decoration-none text-muted small fw-semibold">
+                <i class="fas fa-arrow-left me-1"></i>Back to Plans
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if not demo_mode %}
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+{% endif %}
+
+<script>
+    const verifyUrl = "{{ verify_url }}";
+    const failedUrl = "{{ failed_url }}";
+    const csrfToken = "{{ csrf_token }}";
+    const orderId = "{{ payment.razorpay_order_id }}";
+
+    function showError(msg) {
+        const el = document.getElementById('statusMsg');
+        el.textContent = msg;
+        el.classList.remove('d-none');
+    }
+
+    async function postJson(url, body) {
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken,
+            },
+            body: JSON.stringify(body),
+        });
+        return res.json();
+    }
+
+    async function verifyAndRedirect(paymentId, signature) {
+        try {
+            const data = await postJson(verifyUrl, {
+                razorpay_order_id: orderId,
+                razorpay_payment_id: paymentId,
+                razorpay_signature: signature,
+            });
+            if (data.ok && data.redirect_url) {
+                window.location.href = data.redirect_url;
+            } else {
+                showError(data.error || 'Payment verification failed.');
+            }
+        } catch (err) {
+            showError('Network error while verifying payment. Please check Billing History.');
+        }
+    }
+
+    {% if demo_mode %}
+        document.getElementById('demoSuccessBtn').addEventListener('click', function () {
+            this.disabled = true;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Verifying...';
+            verifyAndRedirect("{{ demo_payment_id }}", "{{ demo_signature }}");
+        });
+
+        document.getElementById('demoFailBtn').addEventListener('click', async function () {
+            this.disabled = true;
+            await postJson(failedUrl, {
+                razorpay_order_id: orderId,
+                reason: 'Simulated payment failure in Demo Mode.',
+            });
+            showError('Payment marked as Failed. You can try again from the Plans page.');
+        });
+    {% else %}
+        const options = {
+            key: "{{ razorpay_key_id }}",
+            amount: "{{ amount_paise }}",
+            currency: "{{ payment.currency }}",
+            name: "Fitness Tracker",
+            description: "{{ plan.name }} Plan ({{ billing_cycle|title }})",
+            order_id: orderId,
+            handler: function (response) {
+                verifyAndRedirect(response.razorpay_payment_id, response.razorpay_signature);
+            },
+            prefill: {
+                name: "{{ user.name|escapejs }}",
+                email: "{{ user.email|escapejs }}",
+            },
+            theme: { color: "#f97316" },
+            modal: {
+                ondismiss: function () {
+                    postJson(failedUrl, {
+                        razorpay_order_id: orderId,
+                        reason: 'Checkout modal closed by user.',
+                    });
+                },
+            },
+        };
+
+        const rzp = new Razorpay(options);
+        rzp.on('payment.failed', function (response) {
+            const desc = (response.error && response.error.description) || 'Payment failed.';
+            postJson(failedUrl, { razorpay_order_id: orderId, reason: desc });
+            showError(desc);
+        });
+
+        document.getElementById('rzpPayBtn').addEventListener('click', function () {
+            rzp.open();
+        });
+    {% endif %}
+</script>
+</body>
+</html>
